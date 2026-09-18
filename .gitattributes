@@ -1,0 +1,25 @@
+# 换行符规则
+# ------------------------------------------------------------
+# Windows 批处理必须是 CRLF：用 LF 存的话 cmd.exe 解析 goto / 标签
+# 可能出问题，而 run_gui.bat 正是别人拿到项目后双击的入口。
+# 这里显式钉死，避免受各人 git 的 core.autocrlf 设置影响。
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# 其它文本文件按各自平台默认
+*.py    text
+*.vue   text
+*.js    text
+*.css   text
+*.html  text
+*.json  text
+*.md    text
+*.txt   text
+
+# 二进制文件不做换行转换
+*.db     binary
+*.sqlite binary
+*.png    binary
+*.jpg    binary
+*.svg    text
+*.ico    binary
