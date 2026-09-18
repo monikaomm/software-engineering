@@ -140,7 +140,10 @@
               <td
                 v-for="subject in subjects"
                 :key="subject.id"
-                :class="{ 'col-off': isNotSelected(student.id, subject.id) }"
+                :class="{
+                  'col-off': isNotSelected(student.id, subject.id),
+                  'col-full': isFullLocked(student.id, subject.id)
+                }"
               >
 
                 <!-- 没选这一科：直接说明，不给输入框，避免误录 -->
@@ -149,6 +152,14 @@
                   class="not-selected"
                 >
                   未选此科
+                </span>
+
+                <!-- 已经填满 6 科：剩下的格子锁住，不能再填出第 7 科 -->
+                <span
+                  v-else-if="isFullLocked(student.id, subject.id)"
+                  class="not-selected is-full"
+                >
+                  已满 6 科
                 </span>
 
                 <input
@@ -515,12 +526,57 @@ async function loadExistingScores() {
 }
 
 // ========================
+// 每人固定 6 科（语数外 3 门 + 首选 1 门 + 再选 2 门）
+// ------------------------------------------------------------
+// 新建的班还没有定型组合时，库里「这个学生一科都没有」，
+// 界面上 10 个格子全都是可填的 —— 不拦的话就会填出第 7 科。
+// ========================
+
+const MAX_SUBJECTS = 6
+
+
+function hasValue(studentId, subjectId) {
+
+  const raw = scoreForm[studentId]?.[subjectId]
+
+  return raw !== '' && raw !== null && raw !== undefined
+
+}
+
+
+// 这名学生已经填了分数的科目数（没选的科目不算）
+function filledCount(studentId) {
+
+  return subjects.value.filter(
+    subject =>
+      !isNotSelected(studentId, subject.id) &&
+      hasValue(studentId, subject.id)
+  ).length
+
+}
+
+
+// 已经填满 6 科：其余空格子锁住，不允许再填第 7 科
+function isFullLocked(studentId, subjectId) {
+
+  if (hasValue(studentId, subjectId)) {
+    return false
+  }
+
+  return filledCount(studentId) >= MAX_SUBJECTS
+
+}
+
+
+// ========================
 // 写入单元格
 // ------------------------------------------------------------
 // 表格用 :value + @input 手动绑定，不再用 v-model。
 // v-model 在这种嵌套下标（scoreForm[studentId][subjectId]）
 // 上只要中间一层不存在就会抛错，这里统一走这个函数，
 // 缺哪一层就补哪一层。
+//
+// 返回 false 表示这一格被「每人 6 科」规则挡住了。
 // ========================
 
 function setScore(studentId, subjectId, value) {
@@ -529,7 +585,22 @@ function setScore(studentId, subjectId, value) {
     scoreForm[studentId] = {}
   }
 
+  const isEmpty =
+    value === '' ||
+    value === null ||
+    value === undefined
+
+  if (
+    !isEmpty &&
+    !hasValue(studentId, subjectId) &&
+    isFullLocked(studentId, subjectId)
+  ) {
+    return false
+  }
+
   scoreForm[studentId][subjectId] = value
+
+  return true
 
 }
 
@@ -832,6 +903,7 @@ function applyImportedCsv(text) {
   const unknownStudents = []
   const badCells = []
   const skippedNotSelected = []
+  const skippedOverLimit = []
 
   rows.slice(1).forEach((cells, rowIndex) => {
 
@@ -907,7 +979,16 @@ function applyImportedCsv(text) {
 
       }
 
-      setScore(student.id, subject.id, value)
+      // 每人 6 科：已经满 6 科的学生，后面的科目一律跳过
+      if (setScore(student.id, subject.id, value) === false) {
+
+        skippedOverLimit.push(
+          `${student.name}-${subject.subject_name}`
+        )
+
+        return
+
+      }
 
       filled++
 
@@ -924,6 +1005,16 @@ function applyImportedCsv(text) {
       `\n跳过 ${skippedNotSelected.length} 格（学生没选这一科）：` +
       skippedNotSelected.slice(0, 5).join('、') +
       (skippedNotSelected.length > 5 ? ' …' : '')
+    )
+
+  }
+
+  if (skippedOverLimit.length > 0) {
+
+    lines.push(
+      `\n跳过 ${skippedOverLimit.length} 格（该生已经满 6 科）：` +
+      skippedOverLimit.slice(0, 5).join('、') +
+      (skippedOverLimit.length > 5 ? ' …' : '')
     )
 
   }
@@ -1015,6 +1106,32 @@ function getClassName() {
 // ========================
 
 async function saveScores() {
+
+  // 提交前再数一遍：每人最多 6 科
+  // （界面上的格子已经锁了，但 CSV 导入等路径也要兜住）
+  const overLimit = students.value
+    .map(student => ({
+      name: student.name,
+      count: filledCount(student.id)
+    }))
+    .filter(item => item.count > MAX_SUBJECTS)
+
+  if (overLimit.length > 0) {
+
+    alert(
+      `每个学生固定 6 科，下面这些学生填多了：\n\n` +
+      overLimit
+        .map(item => `${item.name}：${item.count} 科`)
+        .join('\n') +
+      `\n\n请把多余的格子清空再保存。\n` +
+      `选科规则：语文、数学、外语 3 门必选，` +
+      `物理/历史 2 选 1，其余再选科目（含新增课程）n 选 2。`
+    )
+
+    return
+
+  }
+
 
   const newScores = []
 
@@ -1424,6 +1541,18 @@ td.col-off {
 
 tbody tr:hover td.col-off {
   background: var(--sheet-2);
+}
+
+/* 已经填满 6 科的格子：锁住，不能再填第 7 科 */
+td.col-full {
+  background: var(--sheet-2);
+}
+
+.not-selected.is-full {
+  color: var(--ink-45);
+  background: var(--watch-wash);
+  border-radius: 3px;
+  padding: 1px 5px;
 }
 
 /* 前三列冻结，横向滚动时不丢失学生身份。

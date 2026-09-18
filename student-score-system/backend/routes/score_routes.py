@@ -21,6 +21,9 @@ MAX_SUBJECTS_PER_STUDENT = 6
 # 语文/数学/外语是所有人必选的主三科
 MAIN_SUBJECT_NAMES = ("语文", "数学", "外语")
 
+# 用来区分「没传这个参数」和「传了 None（表示这个班还没定型）」
+_UNSET = object()
+
 
 def _subjects_of_student(db: Session, student_id: int):
     """这名学生已有的科目 id 列表"""
@@ -73,20 +76,32 @@ def _class_combo(db: Session, class_id: int):
     return None
 
 
-def _selection_rule_error(db: Session, student: Student, subject: Subject):
+def _selection_rule_error(
+    db: Session,
+    student: Student,
+    subject: Subject,
+    own_ids=None,
+    combo=_UNSET
+):
     """选科规则校验，返回给用户看的说明；通过则返回 None。
 
     两条规则（就是现实里的做法）：
       1. 每个学生只能有 6 科成绩；
       2. 同一个班必须是同一套选科组合，要开新组合就新建班级。
+
+    own_ids / combo 可以用批次内的「内存视图」传进来：
+    批量录入时前面的成绩还没 commit，光看数据库会漏掉它们，
+    那样一次提交 7 科就会条条都通过（每个学生的选科只算 6 科）。
     """
-    own_ids = _subjects_of_student(db, student.id)
+    if own_ids is None:
+        own_ids = _subjects_of_student(db, student.id)
 
     # 这一科已经有了（比如改分数），不算新增，直接放行
     if subject.id in own_ids:
         return None
 
-    combo = _class_combo(db, student.class_id)
+    if combo is _UNSET:
+        combo = _class_combo(db, student.class_id)
 
     combo_ids, combo_names = combo if combo is not None else (None, None)
 
@@ -222,11 +237,62 @@ def create_scores_batch(
     fail_count = 0
     messages = []
 
+    # ========================
+    # 先把要用到的数据一次性查出来（原来每条成绩都要查 4 次库）
+    # ========================
+
+    student_ids = {
+        item.student_id for item in batch_data.scores
+    }
+    subject_ids = {
+        item.subject_id for item in batch_data.scores
+    }
+
+    students_by_id = {
+        student.id: student
+        for student in db.query(Student).filter(
+            Student.id.in_(student_ids)
+        ).all()
+    }
+
+    subjects_by_id = {
+        subject.id: subject
+        for subject in db.query(Subject).filter(
+            Subject.id.in_(subject_ids)
+        ).all()
+    }
+
+    # 这些学生现有的选科（student_id -> {subject_id}）
+    own_by_student = defaultdict(set)
+    existing_pairs = set()
+
+    for student_id, subject_id in db.query(
+        Score.student_id,
+        Score.subject_id
+    ).filter(
+        Score.student_id.in_(student_ids)
+    ).all():
+
+        own_by_student[student_id].add(subject_id)
+        existing_pairs.add((student_id, subject_id))
+
+    # ========================
+    # 批次内的「待写入」状态
+    # ------------------------------------------------------------
+    # 关键：不能只看数据库。同一个批次里前面几条还没 commit，
+    # 后面的校验是看不到它们的 —— 那样一次提交 7 科，
+    # 每条都以为这个学生还是 0 科，条条通过（真实踩过这个坑）。
+    # ========================
+
+    pending_by_student = defaultdict(set)
+
+    # 班级组合缓存：同一个批次里有人录满 6 科，这个班的组合就当场定型，
+    # 后面同班的其他学生要按定型后的组合校验。
+    combo_cache = {}
+
     for score_data in batch_data.scores:
 
-        student = db.query(Student).filter(
-            Student.id == score_data.student_id
-        ).first()
+        student = students_by_id.get(score_data.student_id)
 
         if not student:
             fail_count += 1
@@ -236,9 +302,7 @@ def create_scores_batch(
             continue
 
 
-        subject = db.query(Subject).filter(
-            Subject.id == score_data.subject_id
-        ).first()
+        subject = subjects_by_id.get(score_data.subject_id)
 
         if not subject:
             fail_count += 1
@@ -251,27 +315,47 @@ def create_scores_batch(
         if score_data.score < 0 or score_data.score > float(subject.full_score):
             fail_count += 1
             messages.append(
-                f"学生ID {score_data.student_id} 成绩超出范围"
+                f"{student.name} 的《{subject.subject_name}》"
+                f"{score_data.score} 超出 0-{subject.full_score}"
             )
             continue
 
 
-        exists = db.query(Score).filter(
-            Score.student_id == score_data.student_id,
-            Score.subject_id == score_data.subject_id
-        ).first()
-
-
-        if exists:
+        # 数据库里已有，或同一个批次里重复提交
+        if (
+            (score_data.student_id, score_data.subject_id)
+            in existing_pairs
+            or score_data.subject_id in pending_by_student[score_data.student_id]
+        ):
             fail_count += 1
             messages.append(
-                f"学生ID {score_data.student_id} 该科成绩已存在"
+                f"{student.name} 的《{subject.subject_name}》成绩已存在"
             )
             continue
+
+
+        # 现有选科 + 本批次已排入的选科
+        own_ids = (
+            own_by_student[score_data.student_id]
+            | pending_by_student[score_data.student_id]
+        )
+
+        # 本班组合（第一次遇到这个班时查一次，之后用缓存）
+        if student.class_id not in combo_cache:
+            combo_cache[student.class_id] = _class_combo(
+                db,
+                student.class_id
+            )
 
 
         # 选科规则：每生最多 6 科、同班同一组合
-        rule_error = _selection_rule_error(db, student, subject)
+        rule_error = _selection_rule_error(
+            db,
+            student,
+            subject,
+            own_ids=own_ids,
+            combo=combo_cache[student.class_id]
+        )
 
         if rule_error:
             fail_count += 1
@@ -279,14 +363,38 @@ def create_scores_batch(
             continue
 
 
-        score = Score(
-            student_id=score_data.student_id,
-            subject_id=score_data.subject_id,
-            score=score_data.score
+        db.add(
+            Score(
+                student_id=score_data.student_id,
+                subject_id=score_data.subject_id,
+                score=score_data.score
+            )
         )
 
-        db.add(score)
+        pending_by_student[score_data.student_id].add(
+            score_data.subject_id
+        )
+
         success_count += 1
+
+
+        # 加上这一条正好满 6 科 —— 这个班的选科组合在本批次里定型了
+        combo_ids = own_ids | {score_data.subject_id}
+
+        if (
+            combo_cache[student.class_id] is None
+            and len(combo_ids) >= MAX_SUBJECTS_PER_STUDENT
+        ):
+
+            combo_names = [
+                name
+                for (name,) in db.query(Subject.subject_name)
+                .filter(Subject.id.in_(combo_ids))
+                .order_by(Subject.id)
+                .all()
+            ]
+
+            combo_cache[student.class_id] = (combo_ids, combo_names)
 
 
     db.commit()

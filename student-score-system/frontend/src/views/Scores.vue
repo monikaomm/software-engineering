@@ -128,10 +128,19 @@
         <div class="form-item">
           <label>学生</label>
 
+          <!-- 全校 1300+ 人，直接翻下拉框找人不现实：
+               先按姓名 / 学号搜，再在筛选结果里选 -->
+          <input
+            v-model="formStudentKeyword"
+            type="text"
+            class="student-search"
+            placeholder="搜姓名或学号，如「李思远」或「20260101」"
+          />
+
           <select v-model="form.student_id">
 
             <option
-              v-for="student in students"
+              v-for="student in formStudents"
               :key="student.id"
               :value="student.id"
             >
@@ -140,6 +149,19 @@
             </option>
 
           </select>
+
+          <span
+            v-if="formStudentKeyword.trim()"
+            class="student-search-hint"
+          >
+            <template v-if="formStudents.length === 0">
+              没有匹配「{{ formStudentKeyword.trim() }}」的学生
+            </template>
+
+            <template v-else>
+              匹配到 {{ formStudents.length }} 人
+            </template>
+          </span>
         </div>
 
 
@@ -631,6 +653,77 @@ watch(
 
 
 // ========================
+// 表单里的学生搜索
+// ------------------------------------------------------------
+// 全校 1300+ 人，下拉框一拉到底根本找不到人：
+// 支持按 姓名 / 学号 / 学生ID 过滤，输入停顿 300ms 后
+// 自动选中第一个匹配的人，省一步点击。
+// ========================
+
+const formStudentKeyword = ref('')
+
+let formSearchTimer = null
+
+
+const formStudents = computed(() => {
+
+  const key = formStudentKeyword.value.trim().toLowerCase()
+
+  if (!key) {
+    return students.value
+  }
+
+  return students.value.filter(
+    student =>
+
+      String(student.name || '')
+        .toLowerCase()
+        .includes(key) ||
+
+      String(student.student_no || '')
+        .toLowerCase()
+        .includes(key) ||
+
+      String(student.id) === key
+  )
+
+})
+
+
+watch(formStudentKeyword, () => {
+
+  clearTimeout(formSearchTimer)
+
+  formSearchTimer = setTimeout(() => {
+
+    // 搜不到人：把已选学生也清掉。
+    // 否则下拉框看着是空的，form.student_id 还指着上一个人，
+    // 这时候点保存会莫名其妙存到那个人身上。
+    if (formStudents.value.length === 0) {
+
+      form.value.student_id = null
+
+      return
+
+    }
+
+    // 已经选中的那个还在结果里就不动它
+    const current = formStudents.value.find(
+      student => student.id === form.value.student_id
+    )
+
+    if (current) {
+      return
+    }
+
+    form.value.student_id = formStudents.value[0].id
+
+  }, 300)
+
+})
+
+
+// ========================
 // 学生
 // ========================
 
@@ -943,6 +1036,9 @@ function showAddForm() {
 
   editingScoreId.value = null
 
+  // 刚刚可能搜过人，清掉搜索词，否则下拉框里只剩上次的结果
+  formStudentKeyword.value = ''
+
 
   form.value = {
 
@@ -981,6 +1077,9 @@ function editScore(score) {
 
   editingScoreId.value =
     score.id
+
+  // 编辑时清掉搜索词，保证下拉框里能看到当前这名学生
+  formStudentKeyword.value = ''
 
 
   form.value = {
@@ -1852,9 +1951,19 @@ onMounted(async () => {
   cursor: not-allowed;
 }
 
+/* 表单里的学生搜索框（下面那个下拉框是筛选结果） */
+.student-search {
+  margin-bottom: 6px;
+}
+
+.student-search-hint {
+  margin-top: 5px;
+  color: var(--ink-45);
+  font-size: 11.5px;
+}
+
 /* 总分视图的说明条 */
-.total-hint {
-  margin: 0;
+.total-hint {  margin: 0;
   padding: 12px 22px;
   border-bottom: 1px solid var(--rule-soft);
   background: var(--watch-wash);
