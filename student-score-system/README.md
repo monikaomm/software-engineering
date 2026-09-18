@@ -32,15 +32,23 @@
 首次运行会自动创建 Python 虚拟环境并联网安装依赖，需要等 1～2 分钟；
 之后再启动只要几秒。
 
+> **国内网络不用梯子**：脚本装依赖时会自动走国内镜像
+> （依次尝试 **清华 → 阿里云 → 官方源**），不需要自己配代理。
+
 ### 方式 2：命令行
 
 ```bat
 cd backend
 python -m venv venv
-venv\Scripts\python.exe -m pip install -r requirements.txt
+venv\Scripts\python.exe -m pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
 venv\Scripts\python.exe init_db.py
 venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
+
+（`-i` 后面是清华镜像。不加也能装，但国内直连 pypi.org 经常超时。
+其它镜像：`https://mirrors.aliyun.com/pypi/simple/`、
+`https://mirrors.cloud.tencent.com/pypi/simple`、
+`https://mirrors.huaweicloud.com/repository/pypi/simple`。）
 
 然后浏览器打开 <http://127.0.0.1:8000>；接口文档在 <http://127.0.0.1:8000/docs>。
 
@@ -113,11 +121,11 @@ run_gui.bat --dev
 
 会用 Vite 起前端开发服务器（<http://localhost:5173>，支持热更新），
 后端仍在 8000。这个模式**需要装 Node.js 20.19+ / 22.12+**。
-改完前端要发布成静态页面时执行：
+改完前端要发布成静态页面时执行（npm 慢的话加国内镜像）：
 
 ```bat
 cd frontend
-npm install
+npm install --registry=https://registry.npmmirror.com
 npm run build
 ```
 
@@ -126,11 +134,14 @@ npm run build
 | 现象 | 处理 |
 |---|---|
 | 提示「没找到 python 命令」 | 装 Python 3.10+，安装时勾选 *Add Python to PATH*，然后重开命令行 |
-| 提示「后端依赖安装失败」 | 多数是网络问题；重试，或换国内 pip 源 |
+| 装依赖时报**超时 / 连接被重置 / No matching distribution** | 国内直连 pypi.org 不稳。启动器已自动按 **清华 → 阿里云 → 官方** 换源；手动装时加 `-i https://pypi.tuna.tsinghua.edu.cn/simple`。仍失败可换手机热点 |
+| 报 `'xxx' 不是内部或外部命令`，且 xxx 是中文 | 老版本的批处理编码问题（cmd 解析 UTF-8 批处理会错行），已在最新版修复：`run_gui.bat` 改为 **GBK 编码 + 不调用 chcp**。请重新下载最新版本 |
+| `run_gui.bat` 用 VSCode 打开显示乱码 | 正常现象：它是 GBK(ANSI) 编码，为的是在 cmd 里稳定运行；用记事本打开显示正常，不影响使用 |
+| 提示「后端依赖安装失败」 | 先看上面的报错是不是网络；也可以换镜像重试，或直接删掉 `backend\venv` 再双击一次 |
 | 打开页面提示「无法连接后端服务器」 | 后端窗口被关了；重新双击 `run_gui.bat` |
 | 端口 8000 被占用 | `netstat -ano \| findstr :8000` 找到占用进程并结束它 |
 | 页面没有数据 | 数据库文件丢了；执行 `scripts/seed_gaosan.py --yes` 重新生成 |
-| 提示缺 `frontend\dist\index.html` | 这份项目少了构建产物；装 Node 后 `cd frontend && npm install && npm run build` |
+| 提示缺 `frontend\dist\index.html` | 这份项目少了构建产物；装 Node 后 `cd frontend && npm install && npm run build`（npm 慢可加 `--registry=https://registry.npmmirror.com`） |
 
 ## 八、技术栈
 

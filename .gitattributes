@@ -1,10 +1,14 @@
-# 换行符规则
+# 批处理文件规则（重要）
 # ------------------------------------------------------------
-# Windows 批处理必须是 CRLF：用 LF 存的话 cmd.exe 解析 goto / 标签
-# 可能出问题，而 run_gui.bat 正是别人拿到项目后双击的入口。
-# 这里显式钉死，避免受各人 git 的 core.autocrlf 设置影响。
-*.bat text eol=crlf
-*.cmd text eol=crlf
+# run_gui.bat 是别人下载后双击的入口，必须原样交付：
+#   * 换行必须是 CRLF —— LF 会让 cmd 解析 goto / 标签出错；
+#   * 编码是 GBK(ANSI) 且脚本里不调用 chcp ——
+#     因为 cmd 解析「UTF-8 + chcp 65001」的批处理时，遇到中文会算错
+#     行边界，把半行当命令执行（报错形如 'xxx' 不是内部或外部命令）。
+# 所以这里标成二进制（-text）：git 不做任何换行/编码转换，
+# git clone 和网页「下载 ZIP」拿到的都是同一份原始字节。
+*.bat -text
+*.cmd -text
 
 # 其它文本文件按各自平台默认
 *.py    text

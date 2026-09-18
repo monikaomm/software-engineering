@@ -29,7 +29,11 @@ os.chdir(BACKEND)
 sys.path.insert(0, str(BACKEND))
 
 try:
-    sys.stdout.reconfigure(encoding="utf-8")
+    # 跟随控制台编码（中文 Windows 是 GBK）：
+    # 不要强行改成 UTF-8 —— 启动脚本不做 chcp，
+    # 强改会让中文在普通 cmd 窗口里变成乱码。
+    # 这里只保证个别打不出来的字符不至于让脚本崩掉。
+    sys.stdout.reconfigure(errors="replace")
 except Exception:
     pass
 

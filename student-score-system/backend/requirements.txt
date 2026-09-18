@@ -1,23 +1,18 @@
 # 学生成绩多维分析系统 —— 后端依赖
-# 安装：backend\venv\Scripts\python.exe -m pip install -r requirements.txt
-# （run_gui.bat 会在依赖缺失时自动执行这一步）
+#
+# 安装（国内网络建议加镜像，run_gui.bat 会自动这么做）：
+#   backend\venv\Scripts\python.exe -m pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+#
+# 说明：
+#   * 直接依赖锁版本，保证接口行为一致；
+#   * SQLAlchemy 给的是范围 —— 它带 C 扩展，锁死某个版本时，
+#     在比较新的 Python 上可能没有现成 wheel，会现场编译甚至装不上。
+#     给范围可以让 pip 挑一个当前 Python 有 wheel 的版本。
+#   * 其余间接依赖不锁定，交给 pip 解析，方便在不同 Python 版本上安装。
 
 fastapi==0.141.1
 uvicorn==0.53.0
-SQLAlchemy==2.0.52
-PyMySQL==1.2.0
 python-dotenv==1.2.3
+PyMySQL==1.2.0
 pydantic==2.13.5
-
-# 上面几个是直接依赖，下面是它们带上来的（锁定版本，保证可复现）
-annotated-doc==0.0.5
-annotated-types==0.8.0
-anyio==4.15.1
-click==8.5.0
-greenlet==3.5.5
-h11==0.16.0
-idna==3.19
-pydantic_core==2.46.5
-starlette==1.6.0
-typing-inspection==0.4.4
-typing_extensions==4.16.0
+SQLAlchemy>=2.0.36,<2.1

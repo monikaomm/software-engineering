@@ -1,24 +1,28 @@
 @echo off
-chcp 65001 >nul
 setlocal enabledelayedexpansion
-title å­¦ç”Ÿæˆç»©å¤šç»´åˆ†æžç³»ç»Ÿ - å¯åŠ¨å™¨
+title Ñ§Éú³É¼¨¶àÎ¬·ÖÎöÏµÍ³ - Æô¶¯Æ÷
 
 rem ============================================================
-rem  å­¦ç”Ÿæˆç»©å¤šç»´åˆ†æžç³»ç»Ÿ ä¸€é”®å¯åŠ¨
+rem  Ñ§Éú³É¼¨¶àÎ¬·ÖÎöÏµÍ³ Ò»¼üÆô¶¯
 rem ------------------------------------------------------------
-rem  åŒå‡»æœ¬æ–‡ä»¶å³å¯ï¼ˆé»˜è®¤ã€Œé™æ€æ¨¡å¼ã€ï¼Œåªéœ€è¦ Pythonï¼‰ï¼š
-rem    1. æ£€æŸ¥ / ä¿®å¤åŽç«¯ Python çŽ¯å¢ƒï¼ˆè™šæ‹ŸçŽ¯å¢ƒåäº†ä¼šè‡ªåŠ¨é‡å»ºï¼‰
-rem    2. è‡ªæ£€æ•°æ®åº“ï¼ˆé»˜è®¤ SQLiteï¼šæ•°æ®å°±æ˜¯é¡¹ç›®é‡Œçš„ä¸€ä¸ªæ–‡ä»¶ï¼Œ
-rem       ä¸ç”¨è£… MySQLï¼Œåº“å’Œè¡¨ä¼šè‡ªåŠ¨åˆ›å»ºï¼‰
-rem    3. å¯åŠ¨åŽç«¯ï¼›å‰ç«¯é¡µé¢ç”±åŽç«¯ä¸€èµ·æ‰˜ç®¡
-rem    4. è‡ªåŠ¨æ‰“å¼€æµè§ˆå™¨ http://127.0.0.1:8000
+rem  Ë«»÷±¾ÎÄ¼þ¼´¿É£¨Ä¬ÈÏ¡¸¾²Ì¬Ä£Ê½¡¹£¬Ö»ÐèÒª Python£©£º
+rem    1. ¼ì²é / ÐÞ¸´ºó¶Ë Python »·¾³£¨ÐéÄâ»·¾³»µÁË»á×Ô¶¯ÖØ½¨£©
+rem    2. ×Ô¼ìÊý¾Ý¿â£¨Ä¬ÈÏ SQLite£ºÊý¾Ý¾ÍÊÇÏîÄ¿ÀïµÄÒ»¸öÎÄ¼þ£¬
+rem       ²»ÓÃ×° MySQL£¬¿âºÍ±í»á×Ô¶¯´´½¨£©
+rem    3. Æô¶¯ºó¶Ë£»Ç°¶ËÒ³ÃæÓÉºó¶ËÒ»ÆðÍÐ¹Ü
+rem    4. ×Ô¶¯´ò¿ªä¯ÀÀÆ÷ http://127.0.0.1:8000
 rem
-rem  éœ€è¦å…ˆè£…å¥½ï¼šPython 3.10 æˆ–æ›´é«˜ç‰ˆæœ¬ã€‚
+rem  ÐèÒªÏÈ×°ºÃ£ºPython 3.10 »ò¸ü¸ß°æ±¾¡£
 rem
-rem  å¯é€‰å‚æ•°ï¼š
-rem    --dev           å¼€å‘æ¨¡å¼ï¼šé¢å¤–ç”¨ Vite èµ·å‰ç«¯ï¼ˆéœ€è¦ Node.jsï¼‰ï¼Œ
-rem                    æµè§ˆå™¨æ‰“å¼€ http://localhost:5173
-rem    --no-browser    åªèµ·æœåŠ¡ï¼Œä¸æ‰“å¼€æµè§ˆå™¨
+rem  ¿ÉÑ¡²ÎÊý£º
+rem    --dev           ¿ª·¢Ä£Ê½£º¶îÍâÓÃ Vite ÆðÇ°¶Ë£¨ÐèÒª Node.js£©£¬
+rem                    ä¯ÀÀÆ÷´ò¿ª http://localhost:5173
+rem    --no-browser    Ö»Æð·þÎñ£¬²»´ò¿ªä¯ÀÀÆ÷
+rem
+rem  ËµÃ÷£º±¾ÎÄ¼þÓÃ GBK(ANSI) ±àÂë±£´æ£¬²¢ÇÒ²»µ÷ÓÃ chcp¡£
+rem  ÒòÎª cmd ½âÎö¡¸UTF-8 + chcp 65001¡¹µÄÅú´¦ÀíÊ±£¬
+rem  Óöµ½ÖÐÎÄ¿ÉÄÜËã´íÐÐ±ß½ç£¬°Ñ°ëÐÐµ±ÃüÁîÖ´ÐÐ
+rem  £¨±¨´íÐÎÈç 'xxx' ²»ÊÇÄÚ²¿»òÍâ²¿ÃüÁî£©£¬ÕâÊÇ Windows ×ÔÉíµÄÎÊÌâ¡£
 rem ============================================================
 
 set "ROOT=%~dp0"
@@ -29,6 +33,12 @@ set "FRONTEND=%ROOT%\frontend"
 set "PY=%BACKEND%\venv\Scripts\python.exe"
 set "REQ=%BACKEND%\requirements.txt"
 set "DIST=%FRONTEND%\dist"
+
+rem ¹úÄÚ¾µÏñ£ºÃ»ÓÐÌÝ×ÓÒ²ÄÜ×°ÒÀÀµ¡£
+rem ÒÀ´Î³¢ÊÔ£ºÇå»ª -> °¢ÀïÔÆ -> ¹Ù·½Ô´
+set "PIP_MIRROR1=https://pypi.tuna.tsinghua.edu.cn/simple"
+set "PIP_MIRROR2=https://mirrors.aliyun.com/pypi/simple/"
+set "NPM_REGISTRY=https://registry.npmmirror.com"
 
 set "DEV="
 set "NOBROWSER="
@@ -46,39 +56,39 @@ if defined DEV (
 )
 
 echo ============================================================
-echo   å­¦ç”Ÿæˆç»©å¤šç»´åˆ†æžç³»ç»Ÿ
+echo   Ñ§Éú³É¼¨¶àÎ¬·ÖÎöÏµÍ³
 echo ============================================================
-echo   é¡¹ç›®ç›®å½•ï¼š %ROOT%
-if defined DEV (echo   å¯åŠ¨æ¨¡å¼ï¼š å¼€å‘æ¨¡å¼ï¼ˆVite + åŽç«¯ï¼‰) else (echo   å¯åŠ¨æ¨¡å¼ï¼š æ™®é€šæ¨¡å¼ï¼ˆåŽç«¯ä¸€å¹¶æ‰˜ç®¡é¡µé¢ï¼‰)
+echo   ÏîÄ¿Ä¿Â¼£º %ROOT%
+if defined DEV (echo   Æô¶¯Ä£Ê½£º ¿ª·¢Ä£Ê½£¨Vite + ºó¶Ë£©) else (echo   Æô¶¯Ä£Ê½£º ÆÕÍ¨Ä£Ê½£¨ºó¶ËÒ»²¢ÍÐ¹ÜÒ³Ãæ£©)
 echo.
 
 
-rem ---------- 0. æ£€æŸ¥ç›®å½•ç»“æž„ ----------
+rem ---------- 0. ¼ì²éÄ¿Â¼½á¹¹ ----------
 if not exist "%BACKEND%\main.py" (
-  echo [é”™è¯¯] æ²¡æ‰¾åˆ° backend\main.py
-  echo        è¯·æŠŠ run_gui.bat æ”¾åœ¨é¡¹ç›®æ ¹ç›®å½•ï¼ˆä¸Ž backendã€frontend åŒçº§ï¼‰å†è¿è¡Œã€‚
+  echo [´íÎó] Ã»ÕÒµ½ backend\main.py
+  echo        Çë°Ñ run_gui.bat ·ÅÔÚÏîÄ¿¸ùÄ¿Â¼£¨Óë backend¡¢frontend Í¬¼¶£©ÔÙÔËÐÐ¡£
   goto :fail
 )
 
 if not exist "%FRONTEND%\package.json" (
-  echo [é”™è¯¯] æ²¡æ‰¾åˆ° frontend\package.jsonï¼Œé¡¹ç›®ç»“æž„ä¸å®Œæ•´ã€‚
+  echo [´íÎó] Ã»ÕÒµ½ frontend\package.json£¬ÏîÄ¿½á¹¹²»ÍêÕû¡£
   goto :fail
 )
 
 if not defined DEV (
   if not exist "%DIST%\index.html" (
-    echo [é”™è¯¯] æ²¡æ‰¾åˆ°å‰ç«¯æž„å»ºäº§ç‰© frontend\dist\index.htmlã€‚
-    echo        æ­£å¸¸ä¸‹è½½ä¸‹æ¥çš„é¡¹ç›®é‡Œæ˜¯å¸¦ç€å®ƒçš„ï¼›å¦‚æžœç¡®å®žæ²¡æœ‰ï¼Œ
-    echo        è¯·è£…å¥½ Node.js åŽæ‰§è¡Œï¼š cd frontend ^&^& npm install ^&^& npm run build
-    echo        æˆ–è€…ç”¨å¼€å‘æ¨¡å¼å¯åŠ¨ï¼š run_gui.bat --dev
+    echo [´íÎó] Ã»ÕÒµ½Ç°¶Ë¹¹½¨²úÎï frontend\dist\index.html¡£
+    echo        Õý³£ÏÂÔØÏÂÀ´µÄÏîÄ¿ÀïÊÇ´ø×ÅËüµÄ£»Èç¹ûÈ·ÊµÃ»ÓÐ£¬
+    echo        Çë×°ºÃ Node.js ºóÖ´ÐÐ£º cd frontend È»ºó npm install È»ºó npm run build
+    echo        »òÕßÓÃ¿ª·¢Ä£Ê½Æô¶¯£º run_gui.bat --dev
     goto :fail
   )
 )
 
 
-rem ---------- 1. åŽç«¯ Python çŽ¯å¢ƒ ----------
-rem å…ˆè¯•è·‘ä¸€ä¸‹ï¼šè™šæ‹ŸçŽ¯å¢ƒæ˜¯ä»Žåˆ«äººæœºå™¨æ‹·è¿‡æ¥æ—¶ï¼Œpython.exe è¿˜åœ¨ä½†å·²ç»ä¸å¯ç”¨
-rem ï¼ˆpyvenv.cfg é‡Œè®°çš„æ˜¯åˆ«äººçš„è§£é‡Šå™¨è·¯å¾„ï¼‰ï¼Œè¿™ç§æƒ…å†µè¦åˆ æŽ‰é‡å»ºã€‚
+rem ---------- 1. ºó¶Ë Python »·¾³ ----------
+rem ÏÈÊÔÅÜÒ»ÏÂ£ºÐéÄâ»·¾³ÊÇ´Ó±ðÈË»úÆ÷¿½¹ýÀ´Ê±£¬python.exe »¹ÔÚµ«ÒÑ¾­²»¿ÉÓÃ
+rem £¨pyvenv.cfg Àï¼ÇµÄÊÇ±ðÈËµÄ½âÊÍÆ÷Â·¾¶£©£¬ÕâÖÖÇé¿öÒªÉ¾µôÖØ½¨¡£
 set "VENV_OK="
 if exist "%PY%" (
   "%PY%" -c "print(1)" >nul 2>nul
@@ -87,90 +97,124 @@ if exist "%PY%" (
 
 if not defined VENV_OK (
   if exist "%BACKEND%\venv" (
-    echo [1/3] çŽ°æœ‰çš„è™šæ‹ŸçŽ¯å¢ƒä¸å¯ç”¨ï¼Œæ­£åœ¨é‡å»º ...
+    echo [1/3] ÏÖÓÐµÄÐéÄâ»·¾³²»¿ÉÓÃ£¬ÕýÔÚÖØ½¨ ...
     rmdir /s /q "%BACKEND%\venv"
   ) else (
-    echo [1/3] æ²¡æ‰¾åˆ°åŽç«¯è™šæ‹ŸçŽ¯å¢ƒï¼Œæ­£åœ¨åˆ›å»º ...
+    echo [1/3] Ã»ÕÒµ½ºó¶ËÐéÄâ»·¾³£¬ÕýÔÚ´´½¨ ...
   )
 
   where python >nul 2>nul
   if errorlevel 1 (
-    echo [é”™è¯¯] æ²¡æ‰¾åˆ° python å‘½ä»¤ã€‚
-    echo        è¯·å…ˆå®‰è£… Python 3.10 æˆ–æ›´é«˜ç‰ˆæœ¬ï¼š https://www.python.org/downloads/
-    echo        å®‰è£…æ—¶è®°å¾—å‹¾é€‰ "Add Python to PATH"ã€‚
+    echo.
+    echo [´íÎó] Ã»ÕÒµ½ python ÃüÁî¡£
+    echo        ÇëÏÈ°²×° Python 3.10 »ò¸ü¸ß°æ±¾£º https://www.python.org/downloads/
+    echo        °²×°Ê±¼ÇµÃ¹´Ñ¡ "Add Python to PATH"£¬×°ÍêÖØ¿ª±¾´°¿Ú¡£
     goto :fail
   )
 
   python -m venv "%BACKEND%\venv"
   if errorlevel 1 (
-    echo [é”™è¯¯] åˆ›å»ºè™šæ‹ŸçŽ¯å¢ƒå¤±è´¥ã€‚
+    echo [´íÎó] ´´½¨ÐéÄâ»·¾³Ê§°Ü¡£
     goto :fail
   )
 )
 
-rem ä¾èµ–æ˜¯å¦é½å…¨
+rem ÒÀÀµÊÇ·ñÆëÈ«
 "%PY%" -c "import fastapi, uvicorn, sqlalchemy, pymysql, dotenv" >nul 2>nul
+
 if errorlevel 1 (
-  echo       æ­£åœ¨å®‰è£…åŽç«¯ä¾èµ–ï¼ˆé¦–æ¬¡éœ€è¦è”ç½‘ï¼Œç¨ç­‰ï¼‰...
+  echo       ÕýÔÚ°²×°ºó¶ËÒÀÀµ£¨Ê×´ÎÐèÒªÁªÍø£¬»áÓÃ¹úÄÚ¾µÏñ£¬ÉÔµÈ£©...
   if not exist "%REQ%" (
-    echo [é”™è¯¯] ç¼ºå°‘ backend\requirements.txtï¼Œæ— æ³•è‡ªåŠ¨å®‰è£…ä¾èµ–ã€‚
+    echo [´íÎó] È±ÉÙ backend\requirements.txt£¬ÎÞ·¨×Ô¶¯°²×°ÒÀÀµ¡£
     goto :fail
   )
-  "%PY%" -m pip install --upgrade pip >nul 2>nul
-  "%PY%" -m pip install -r "%REQ%"
-  if errorlevel 1 (
-    echo [é”™è¯¯] åŽç«¯ä¾èµ–å®‰è£…å¤±è´¥ï¼Œè¯·æ£€æŸ¥ç½‘ç»œåŽé‡è¯•ã€‚
+
+  "%PY%" -m pip install --upgrade pip -i "%PIP_MIRROR1%" --timeout 60 --retries 3 >nul 2>nul
+
+  set "PIP_OK="
+
+  echo        ÏÂÔØÔ´£º Çå»ª¾µÏñ
+  "%PY%" -m pip install -r "%REQ%" -i "%PIP_MIRROR1%" --timeout 60 --retries 3
+  if not errorlevel 1 set "PIP_OK=1"
+
+  if not defined PIP_OK (
+    echo        Çå»ªÔ´Ã»×°ÉÏ£¬»»°¢ÀïÔÆ¾µÏñÔÙÊÔ ...
+    "%PY%" -m pip install -r "%REQ%" -i "%PIP_MIRROR2%" --timeout 60 --retries 3
+    if not errorlevel 1 set "PIP_OK=1"
+  )
+
+  if not defined PIP_OK (
+    echo        ¹úÄÚ¾µÏñÃ»×°ÉÏ£¬»»¹Ù·½Ô´ÔÙÊÔ£¨ÐèÒªÄÜ·ÃÎÊ pypi.org£©...
+    "%PY%" -m pip install -r "%REQ%" --timeout 60 --retries 3
+    if not errorlevel 1 set "PIP_OK=1"
+  )
+
+  if not defined PIP_OK (
+    echo.
+    echo [´íÎó] ºó¶ËÒÀÀµ°²×°Ê§°Ü¡£
+    echo        Èç¹ûÉÏÃæµÄ±¨´íÊÇ³¬Ê± / Á¬½Ó±»ÖØÖÃ£¬¾ÍÊÇÏÂÔØÔ´Á¬²»ÉÏ¡£
+    echo        ¿ÉÒÔ×Ô¼ºÊÖ¶¯»»¸öÔ´ÖØÊÔ£¨ÔÚ±¾Ä¿Â¼´ò¿ªÃüÁîÐÐ£©£º
+    echo          backend\venv\Scripts\python.exe -m pip install -r backend\requirements.txt -i %PIP_MIRROR1%
+    echo        ÆäËü¿ÉÓÃ¾µÏñ£º
+    echo          -i https://mirrors.aliyun.com/pypi/simple/
+    echo          -i https://mirrors.cloud.tencent.com/pypi/simple
+    echo          -i https://mirrors.huaweicloud.com/repository/pypi/simple
+    echo        Ò²¿ÉÒÔ»»¸öÍøÂç£¨ÊÖ»úÈÈµã£©ÔÙÊÔ¡£
     goto :fail
   )
 )
-echo [1/3] åŽç«¯çŽ¯å¢ƒå°±ç»ªã€‚
+echo [1/3] ºó¶Ë»·¾³¾ÍÐ÷¡£
 
 
-rem ---------- 2. æ•°æ®åº“è‡ªæ£€ ----------
-echo [2/3] æ£€æŸ¥æ•°æ®åº“ ...
+rem ---------- 2. Êý¾Ý¿â×Ô¼ì ----------
+echo [2/3] ¼ì²éÊý¾Ý¿â ...
 "%PY%" "%BACKEND%\init_db.py"
 if errorlevel 1 (
   echo.
-  echo [é”™è¯¯] æ•°æ®åº“è‡ªæ£€æ²¡é€šè¿‡ï¼Œè¯·çœ‹ä¸Šé¢çš„æç¤ºã€‚
+  echo [´íÎó] Êý¾Ý¿â×Ô¼ìÃ»Í¨¹ý£¬Çë¿´ÉÏÃæµÄÌáÊ¾¡£
   goto :fail
 )
 
 
-rem ---------- 3. å¯åŠ¨æœåŠ¡ ----------
+rem ---------- 3. Æô¶¯·þÎñ ----------
 call :is_listening 8000
 if errorlevel 1 (
-  echo [3/3] å¯åŠ¨åŽç«¯ ... ï¼ˆæ–°çª—å£ï¼šæˆç»©ç³»ç»Ÿ-åŽç«¯ï¼‰
-  start "æˆç»©ç³»ç»Ÿ-åŽç«¯" /D "%BACKEND%" cmd /k ""%PY%" -m uvicorn main:app --host 127.0.0.1 --port 8000"
+  echo [3/3] Æô¶¯ºó¶Ë ... £¨ÐÂ´°¿Ú£º³É¼¨ÏµÍ³-ºó¶Ë£©
+  start "³É¼¨ÏµÍ³-ºó¶Ë" /D "%BACKEND%" cmd /k ""%PY%" -m uvicorn main:app --host 127.0.0.1 --port 8000"
 ) else (
-  echo [3/3] åŽç«¯å·²ç»åœ¨ 8000 ç«¯å£è¿è¡Œï¼Œè·³è¿‡å¯åŠ¨ã€‚
+  echo [3/3] ºó¶ËÒÑ¾­ÔÚ 8000 ¶Ë¿ÚÔËÐÐ£¬Ìø¹ýÆô¶¯¡£
 )
 
 if defined DEV (
   if not exist "%FRONTEND%\node_modules" (
-    echo       æ²¡æ‰¾åˆ°å‰ç«¯ä¾èµ–ï¼Œæ­£åœ¨ npm installï¼ˆé¦–æ¬¡éœ€è¦è”ç½‘ï¼Œç¨ç­‰ï¼‰...
+    echo       Ã»ÕÒµ½Ç°¶ËÒÀÀµ£¬ÕýÔÚ npm install£¨Ê×´ÎÐèÒªÁªÍø£¬ÉÔµÈ£©...
     where npm >nul 2>nul
     if errorlevel 1 (
-      echo [é”™è¯¯] å¼€å‘æ¨¡å¼éœ€è¦ Node.jsï¼ˆVite 8 è¦æ±‚ 20.19 æˆ– 22.12 ä»¥ä¸Šï¼‰ï¼š
+      echo [´íÎó] ¿ª·¢Ä£Ê½ÐèÒª Node.js£¨Vite 8 ÒªÇó 20.19 »ò 22.12 ÒÔÉÏ£©£º
       echo        https://nodejs.org
       goto :fail
     )
     pushd "%FRONTEND%"
-    call npm install
+    call npm install --registry=%NPM_REGISTRY%
+    if errorlevel 1 (
+      echo        npm ¾µÏñÃ»×°ÉÏ£¬»»¹Ù·½Ô´ÔÙÊÔ ...
+      call npm install
+    )
     popd
   )
 
   call :is_listening 5173
   if errorlevel 1 (
-    echo       å¯åŠ¨å‰ç«¯å¼€å‘æœåŠ¡å™¨ ... ï¼ˆæ–°çª—å£ï¼šæˆç»©ç³»ç»Ÿ-å‰ç«¯ï¼‰
-    start "æˆç»©ç³»ç»Ÿ-å‰ç«¯" /D "%FRONTEND%" cmd /k "npm run dev"
+    echo       Æô¶¯Ç°¶Ë¿ª·¢·þÎñÆ÷ ... £¨ÐÂ´°¿Ú£º³É¼¨ÏµÍ³-Ç°¶Ë£©
+    start "³É¼¨ÏµÍ³-Ç°¶Ë" /D "%FRONTEND%" cmd /k "npm run dev"
   ) else (
-    echo       å‰ç«¯å·²ç»åœ¨ 5173 ç«¯å£è¿è¡Œï¼Œè·³è¿‡å¯åŠ¨ã€‚
+    echo       Ç°¶ËÒÑ¾­ÔÚ 5173 ¶Ë¿ÚÔËÐÐ£¬Ìø¹ýÆô¶¯¡£
   )
 )
 
 
-rem ---------- 4. ç­‰ç«¯å£å°±ç»ª ----------
-echo       ç­‰å¾…æœåŠ¡å°±ç»ª ...
+rem ---------- 4. µÈ¶Ë¿Ú¾ÍÐ÷ ----------
+echo       µÈ´ý·þÎñ¾ÍÐ÷ ...
 set /a tries=0
 
 :wait
@@ -179,37 +223,37 @@ if not errorlevel 1 goto :ready
 set /a tries+=1
 if !tries! geq 90 (
   echo.
-  echo [é”™è¯¯] ç­‰äº† 90 ç§’æœåŠ¡è¿˜æ²¡èµ·æ¥ã€‚
-  echo        è¯·çœ‹ã€Œæˆç»©ç³»ç»Ÿ-åŽç«¯ã€çª—å£é‡Œçš„æŠ¥é”™ä¿¡æ¯ã€‚
+  echo [´íÎó] µÈÁË 90 Ãë·þÎñ»¹Ã»ÆðÀ´¡£
+  echo        Çë¿´¡¸³É¼¨ÏµÍ³-ºó¶Ë¡¹´°¿ÚÀïµÄ±¨´íÐÅÏ¢¡£
   goto :fail
 )
-rem ç”¨ ping åšç­‰å¾…ï¼Œè€Œä¸æ˜¯ timeoutï¼š
-rem timeout åœ¨è¾“å…¥è¢«é‡å®šå‘æ—¶ä¼šæŠ¥é”™é€€å‡ºï¼Œping ä¸å—å½±å“
+rem ÓÃ ping ×öµÈ´ý£¬¶ø²»ÊÇ timeout£º
+rem timeout ÔÚÊäÈë±»ÖØ¶¨ÏòÊ±»á±¨´íÍË³ö£¬ping ²»ÊÜÓ°Ïì
 ping -n 2 127.0.0.1 >nul
 goto :wait
 
 :ready
 echo.
 echo ============================================================
-echo   å¯åŠ¨å®Œæˆ
+echo   Æô¶¯Íê³É
 echo ============================================================
 echo.
-echo   é¡µé¢åœ°å€ï¼š %URL%
-echo   æŽ¥å£æ–‡æ¡£ï¼š http://127.0.0.1:8000/docs
+echo   Ò³ÃæµØÖ·£º %URL%
+echo   ½Ó¿ÚÎÄµµ£º http://127.0.0.1:8000/docs
 echo.
-echo   è¦åœæ­¢ç³»ç»Ÿï¼šå…³é—­ã€Œæˆç»©ç³»ç»Ÿ-åŽç«¯ã€çª—å£å³å¯
-if defined DEV echo              ï¼ˆå¼€å‘æ¨¡å¼è¿˜è¦å…³æŽ‰ã€Œæˆç»©ç³»ç»Ÿ-å‰ç«¯ã€çª—å£ï¼‰
-echo   å…³é—­æœ¬å¯åŠ¨çª—å£ä¸ä¼šåœæŽ‰æœåŠ¡ã€‚
+echo   ÒªÍ£Ö¹ÏµÍ³£º¹Ø±Õ¡¸³É¼¨ÏµÍ³-ºó¶Ë¡¹´°¿Ú¼´¿É
+if defined DEV echo              £¨¿ª·¢Ä£Ê½»¹Òª¹Øµô¡¸³É¼¨ÏµÍ³-Ç°¶Ë¡¹´°¿Ú£©
+echo   ¹Ø±Õ±¾Æô¶¯´°¿Ú²»»áÍ£µô·þÎñ¡£
 echo.
 
 if defined NOBROWSER (
-  echo ï¼ˆ--no-browserï¼šæŒ‰è¦æ±‚æ²¡æœ‰æ‰“å¼€æµè§ˆå™¨ï¼‰
+  echo £¨--no-browser£º°´ÒªÇóÃ»ÓÐ´ò¿ªä¯ÀÀÆ÷£©
   pause
   exit /b 0
 )
 
 start "" "%URL%"
-echo æµè§ˆå™¨å·²æ‰“å¼€ã€‚è‹¥æ²¡æœ‰è‡ªåŠ¨è·³è½¬ï¼Œè¯·æ‰‹åŠ¨è®¿é—®ä¸Šé¢çš„é¡µé¢åœ°å€ã€‚
+echo ä¯ÀÀÆ÷ÒÑ´ò¿ª¡£ÈôÃ»ÓÐ×Ô¶¯Ìø×ª£¬ÇëÊÖ¶¯·ÃÎÊÉÏÃæµÄÒ³ÃæµØÖ·¡£
 echo.
 pause
 exit /b 0
@@ -217,16 +261,16 @@ exit /b 0
 
 :fail
 echo.
-echo å¯åŠ¨å¤±è´¥ï¼Œè¯·æ ¹æ®ä¸Šé¢çš„æç¤ºå¤„ç†åŽé‡è¯•ã€‚
+echo Æô¶¯Ê§°Ü£¬Çë¸ù¾ÝÉÏÃæµÄÌáÊ¾´¦ÀíºóÖØÊÔ¡£
 echo.
 pause
 exit /b 1
 
 
 rem ============================================================
-rem  å­è¿‡ç¨‹ï¼šæ£€æŸ¥æŸä¸ªç«¯å£æ˜¯å¦å·²åœ¨ç›‘å¬
-rem   ç”¨æ³•ï¼š call :is_listening 8000
-rem   è¿”å›žï¼š errorlevel 0 = åœ¨ç›‘å¬ï¼Œ1 = æ²¡åœ¨ç›‘å¬
+rem  ×Ó¹ý³Ì£º¼ì²éÄ³¸ö¶Ë¿ÚÊÇ·ñÒÑÔÚ¼àÌý
+rem   ÓÃ·¨£º call :is_listening 8000
+rem   ·µ»Ø£º errorlevel 0 = ÔÚ¼àÌý£¬1 = Ã»ÔÚ¼àÌý
 rem ============================================================
 :is_listening
 netstat -an | findstr "LISTENING" | findstr /c:":%1 " >nul 2>nul

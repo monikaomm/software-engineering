@@ -54,7 +54,8 @@ os.chdir(BACKEND)
 sys.path.insert(0, str(BACKEND))
 
 try:
-    sys.stdout.reconfigure(encoding="utf-8")
+    # 跟随控制台编码（中文 Windows 是 GBK），别强行改 UTF-8
+    sys.stdout.reconfigure(errors="replace")
 except Exception:
     pass
 
