@@ -1,10 +1,11 @@
 # software-engineering
 
-课程项目仓库，目前包含两个作业项目：
+课程项目仓库，目前包含三个作业项目：
 
 | 目录 | 项目 | 技术栈 |
 |---|---|---|
 | [`vue_LoginPage_assignment_01/`](vue_LoginPage_assignment_01) | 第一次作业：Vue 登录页（验证码 + Mock 登录） | Vue 3 + Vite + mockjs |
+| [`vue_Backend_assignment_02/`](vue_Backend_assignment_02) | 第二次作业：后台用户管理（嵌套路由 + Mock 列表 / 查询 / 分页 / 删除） | Vue 3 + Vue Router 4 + mockjs |
 | [`student-score-system_final/`](student-score-system_final) | **学生成绩多维分析系统**（期末项目） | FastAPI + Vue 3 + ECharts（数据用 SQLite） |
 
 ---
