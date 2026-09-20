@@ -1,11 +1,11 @@
 # software-engineering
 
-课程项目仓库，目前包含两个项目：
+课程项目仓库，目前包含两个作业项目：
 
 | 目录 | 项目 | 技术栈 |
 |---|---|---|
-| [`vue_LoginPage/`](vue_LoginPage) | Vue 登录页练习 | Vue 3 + Vite |
-| [`student-score-system/`](student-score-system) | **学生成绩多维分析系统** | FastAPI + Vue 3 + ECharts（数据用 SQLite） |
+| [`vue_LoginPage_assignment_01/`](vue_LoginPage_assignment_01) | 第一次作业：Vue 登录页（验证码 + Mock 登录） | Vue 3 + Vite + mockjs |
+| [`student-score-system_final/`](student-score-system_final) | **学生成绩多维分析系统**（期末项目） | FastAPI + Vue 3 + ECharts（数据用 SQLite） |
 
 ---
 
@@ -23,7 +23,7 @@
 只需要 **Python 3.10 或更高版本**（不需要 Node.js、不需要数据库）：
 
 1. 把本仓库下载 / 克隆到本地；
-2. 进入 `student-score-system/` 目录；
+2. 进入 `student-score-system_final/` 目录；
 3. **双击 `run_gui.bat`**；
 4. 脚本会自动准备 Python 环境、检查数据库、启动服务，并**自动打开浏览器**；
 5. 页面地址：<http://127.0.0.1:8000>（接口文档在 `/docs`）。
@@ -35,4 +35,4 @@
 ### 更多说明
 
 安装要求、功能清单、目录结构、开发模式、常见问题，都写在
-[`student-score-system/README.md`](student-score-system/README.md) 里。
+[`student-score-system_final/README.md`](student-score-system_final/README.md) 里。

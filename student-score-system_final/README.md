@@ -91,7 +91,7 @@ venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
 ## 五、目录结构
 
 ```
-student-score-system/
+student-score-system_final/
 ├── run_gui.bat                 一键启动（双击）
 ├── README.md
 ├── .gitignore
