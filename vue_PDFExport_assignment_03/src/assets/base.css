@@ -1,0 +1,105 @@
+:root {
+  color-scheme: light;
+  --ink: #1c2c24;
+  --ink-soft: #526158;
+  --paper: #fffdf8;
+  --canvas: #edf0e8;
+  --line: #d9ded2;
+  --line-strong: #c5cdbd;
+  --sage: #5c7162;
+  --sage-dark: #21372c;
+  --terracotta: #b55f42;
+  --terracotta-soft: #f3e4dc;
+  --cream: #f5f0e4;
+  --serif: 'Noto Serif SC', 'Source Han Serif SC', 'STSong', 'SimSun', serif;
+  --sans: 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', 'Segoe UI', sans-serif;
+  --mono: 'SFMono-Regular', 'Cascadia Mono', 'Consolas', monospace;
+  font-family: var(--sans);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 8% 8%, rgba(255, 255, 255, 0.9), transparent 28rem),
+    radial-gradient(circle at 88% 2%, rgba(218, 226, 210, 0.75), transparent 24rem),
+    linear-gradient(145deg, #f3f5ef 0%, #e8ece3 48%, #edf0e8 100%);
+}
+
+body::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  content: '';
+  opacity: 0.36;
+  background-image: radial-gradient(rgba(33, 55, 44, 0.16) 0.6px, transparent 0.6px);
+  background-size: 18px 18px;
+  mask-image: linear-gradient(to bottom, #000, transparent 80%);
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  border: 0;
+}
+
+img {
+  max-width: 100%;
+}
+
+::selection {
+  color: #fff;
+  background: var(--terracotta);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 与页面气质统一的轻量提示框 */
+.el-message {
+  border-radius: 3px;
+  font-family: var(--sans);
+  letter-spacing: 0.02em;
+}
+
+.el-message--success {
+  --el-message-bg-color: #f0f4ec;
+  --el-message-border-color: #c9d5c5;
+  --el-message-text-color: #2d4835;
+}
+
+.el-message--error {
+  --el-message-bg-color: #fbf0eb;
+  --el-message-border-color: #e3c3b5;
+  --el-message-text-color: #8e462f;
+}

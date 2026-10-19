@@ -1,0 +1,25 @@
+{
+  "name": "vue-pdf-export-assignment-03",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Vue 3 + html2canvas + jsPDF 学业报告 PDF 导出作业",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "element-plus": "^2.14.7",
+    "html2canvas": "^1.4.1",
+    "jspdf": "^4.2.1",
+    "vue": "^3.5.44"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.8",
+    "vite": "^8.3.0"
+  },
+  "engines": {
+    "node": "^22.18.0 || >=24.12.0"
+  }
+}
