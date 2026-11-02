@@ -13,12 +13,7 @@ import {
   OPERATION_TYPES,
 } from '@/constants/audit'
 import { queryLogs } from '@/services/auditLogService'
-import {
-  formatDate,
-  formatDateTime,
-  formatRelativeTime,
-  formatTime,
-} from '@/utils/date'
+import { formatDate, formatDateTime, formatTime } from '@/utils/date'
 
 const createInitialFilters = () => ({
   operator: '',
@@ -85,10 +80,6 @@ const statCards = computed(() =>
     count: overview.byType[type] ?? 0,
     ...OPERATION_META[type],
   })),
-)
-
-const lastWriteText = computed(() =>
-  overview.lastLogAt ? formatRelativeTime(overview.lastLogAt) : '暂无记录',
 )
 
 function normalizeTimeRange(range) {
@@ -169,23 +160,19 @@ onMounted(fetchLogs)
   <div class="audit-page">
     <section class="page-heading">
       <div class="heading-copy">
-        <p class="eyebrow"><span></span>AUDIT TRAIL / 只读台账</p>
         <div class="title-line">
           <h1>操作日志</h1>
-          <span class="readonly-stamp"><i></i>READ ONLY</span>
+          <span class="readonly-stamp"><i></i>只读</span>
         </div>
-        <p class="page-lead">
-          登录与成员变更的每一次成功操作，都在这里留下不可编辑的记录。 先筛选，再查阅，追溯发生在什么时间、由谁完成。
-        </p>
       </div>
 
       <div class="header-totals">
         <div class="header-total">
-          <span>累计记录 <small>TOTAL ENTRIES</small></span>
+          <span>累计记录</span>
           <strong>{{ overview.total }}</strong>
         </div>
         <div class="header-total header-total--today">
-          <span>今日写入 <small>LAST WRITE · {{ lastWriteText }}</small></span>
+          <span>今日写入</span>
           <strong>{{ overview.today }}</strong>
         </div>
       </div>
@@ -203,7 +190,6 @@ onMounted(fetchLogs)
           <span>{{ card.label }}</span>
           <strong>{{ card.count }}</strong>
         </div>
-        <small>{{ card.hint }}</small>
       </article>
     </section>
 
@@ -213,12 +199,11 @@ onMounted(fetchLogs)
           <span class="section-index">01</span>
           <h2 id="filter-title">筛选查询</h2>
         </div>
-        <span class="section-en">FILTER / QUERY</span>
       </header>
 
       <div class="filter-grid">
         <div class="filter-field">
-          <label for="log-operator">操作人 <span>OPERATOR</span></label>
+          <label for="log-operator">操作人</label>
           <el-input
             id="log-operator"
             v-model="filters.operator"
@@ -230,7 +215,7 @@ onMounted(fetchLogs)
         </div>
 
         <div class="filter-field">
-          <label for="log-type">操作类型 <span>TYPE</span></label>
+          <label for="log-type">操作类型</label>
           <el-select id="log-type" v-model="filters.type" style="width: 100%">
             <el-option
               v-for="option in OPERATION_OPTIONS"
@@ -242,10 +227,7 @@ onMounted(fetchLogs)
         </div>
 
         <div class="filter-field filter-field--date">
-          <label for="log-range">
-            时间范围
-            <span>TIME RANGE</span>
-          </label>
+          <label for="log-range">时间范围</label>
           <el-date-picker
             id="log-range"
             v-model="filters.timeRange"
@@ -258,7 +240,7 @@ onMounted(fetchLogs)
             :shortcuts="dateShortcuts"
             style="width: 100%"
           />
-          <small class="filter-hint">起止日期均包含当天</small>
+          <small class="filter-hint">含起止当天</small>
         </div>
 
         <div class="filter-actions">
@@ -283,8 +265,7 @@ onMounted(fetchLogs)
         </div>
 
         <div class="ledger-meta">
-          <span class="readonly-inline"><i></i>仅查看</span>
-          <span>按操作时间倒序</span>
+          <span>按时间倒序</span>
           <span class="table-scroll-hint">左右滑动查看全部列 →</span>
         </div>
       </header>
@@ -370,11 +351,7 @@ onMounted(fetchLogs)
       </div>
 
       <footer class="ledger-footer">
-        <span class="ledger-summary">
-          显示 {{ logs.length }} / {{ total }} 条
-          <i></i>
-          日志不可编辑、不可删除
-        </span>
+        <span class="ledger-summary">显示 {{ logs.length }} / {{ total }} 条</span>
 
         <el-pagination
           :current-page="page"
@@ -397,10 +374,7 @@ onMounted(fetchLogs)
     >
       <template #header>
         <div class="detail-header">
-          <div>
-            <span>LOG ENTRY / 审计条目</span>
-            <p>{{ detailLog?.id }}</p>
-          </div>
+          <span>日志详情</span>
           <button class="detail-close" type="button" aria-label="关闭详情" @click="detailVisible = false">
             ×
           </button>
@@ -410,7 +384,7 @@ onMounted(fetchLogs)
       <div v-if="detailLog" class="detail-body">
         <div class="detail-status-row">
           <OperationTag :type="detailLog.type" />
-          <span>{{ formatDateTime(detailLog.timestamp) }}</span>
+          <span class="detail-time">{{ formatDateTime(detailLog.timestamp) }}</span>
         </div>
 
         <h2>{{ detailLog.description }}</h2>
@@ -454,14 +428,13 @@ onMounted(fetchLogs)
         </dl>
 
         <div class="detail-readonly">
-          <span>READ ONLY</span>
-          该记录为审计日志，仅支持查看，不允许编辑或删除。
+          <span>只读</span>
+          该记录不可编辑或删除。
         </div>
       </div>
 
       <template #footer>
         <div class="detail-actions">
-          <span>审计记录 · 不可篡改</span>
           <el-button type="primary" @click="detailVisible = false">关闭</el-button>
         </div>
       </template>
@@ -509,7 +482,7 @@ onMounted(fetchLogs)
   margin: 0;
   color: var(--ink-900);
   font-family: var(--serif);
-  font-size: 43px;
+  font-size: 46px;
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.055em;
@@ -519,13 +492,12 @@ onMounted(fetchLogs)
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 20px;
-  padding: 0 7px;
+  height: 24px;
+  padding: 0 8px;
   color: #9a5942;
   border: 1px solid #d7a791;
-  font-family: var(--mono);
-  font-size: 6px;
-  letter-spacing: 0.08em;
+  font-size: 11px;
+  letter-spacing: 0.02em;
 }
 
 .readonly-stamp i {
@@ -565,16 +537,8 @@ onMounted(fetchLogs)
   flex-direction: column;
   gap: 1px;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 11.5px;
   line-height: 1.5;
-}
-
-.header-total small {
-  color: #a2a69b;
-  font-family: var(--mono);
-  font-size: 5.5px;
-  letter-spacing: 0.06em;
-  white-space: nowrap;
 }
 
 .header-total strong {
@@ -582,7 +546,7 @@ onMounted(fetchLogs)
   margin-top: 3px;
   color: var(--ink-900);
   font-family: var(--serif);
-  font-size: 30px;
+  font-size: 32px;
   font-weight: 700;
   line-height: 0.95;
 }
@@ -601,10 +565,10 @@ onMounted(fetchLogs)
 .type-card {
   position: relative;
   display: flex;
-  min-height: 76px;
+  min-height: 68px;
   align-items: center;
   gap: 11px;
-  padding: 12px 15px;
+  padding: 12px 16px;
   border: 1px solid var(--line);
   border-top: 2px solid var(--line-strong);
   background: var(--surface);
@@ -630,7 +594,7 @@ onMounted(fetchLogs)
   align-self: flex-start;
   color: #a4a79b;
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 10.5px;
 }
 
 .type-main {
@@ -643,24 +607,16 @@ onMounted(fetchLogs)
 
 .type-main > span {
   color: var(--muted-dark);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 600;
 }
 
 .type-main strong {
   color: var(--ink-800);
   font-family: var(--serif);
-  font-size: 27px;
+  font-size: 30px;
   font-weight: 700;
   line-height: 1;
-}
-
-.type-card > small {
-  position: absolute;
-  right: 15px;
-  bottom: 9px;
-  color: #a4a79b;
-  font-size: 6.5px;
 }
 
 .filter-panel,
@@ -692,24 +648,22 @@ onMounted(fetchLogs)
 .section-index {
   color: var(--accent);
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 10.5px;
 }
 
 .section-title h2 {
   margin: 0;
   color: var(--ink-800);
   font-family: var(--serif);
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
   letter-spacing: 0.02em;
 }
 
-.section-en,
 .ledger-meta {
-  color: #9ca095;
-  font-family: var(--mono);
-  font-size: 6px;
-  letter-spacing: 0.09em;
+  color: #8e9489;
+  font-size: 10.5px;
+  letter-spacing: 0.01em;
 }
 
 .filter-grid {
@@ -729,18 +683,10 @@ onMounted(fetchLogs)
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 6px;
+  margin-bottom: 7px;
   color: var(--ink-700);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
-}
-
-.filter-field label span {
-  color: #a3a59a;
-  font-family: var(--mono);
-  font-size: 5.5px;
-  font-weight: 400;
-  letter-spacing: 0.07em;
 }
 
 .filter-field--date {
@@ -749,9 +695,9 @@ onMounted(fetchLogs)
 
 .filter-hint {
   display: block;
-  margin-top: 4px;
-  color: #a0a397;
-  font-size: 7px;
+  margin-top: 5px;
+  color: #94988d;
+  font-size: 11px;
 }
 
 .filter-actions {
@@ -762,9 +708,9 @@ onMounted(fetchLogs)
 
 .query-button,
 .reset-button {
-  height: 34px;
-  padding: 0 14px;
-  font-size: 9px;
+  height: 38px;
+  padding: 0 16px;
+  font-size: 11.5px;
 }
 
 .query-button :deep(.el-icon) {
@@ -785,9 +731,8 @@ onMounted(fetchLogs)
 
 .ledger-count {
   margin-left: 5px;
-  color: #9da095;
-  font-family: var(--mono);
-  font-size: 7px;
+  color: #8f958a;
+  font-size: 10.5px;
 }
 
 .ledger-meta {
@@ -836,14 +781,14 @@ onMounted(fetchLogs)
 
 .operator-avatar {
   display: grid;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   flex: 0 0 auto;
   place-items: center;
   color: var(--ink-800);
   background: #eee7d8;
   font-family: var(--serif);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -860,7 +805,7 @@ onMounted(fetchLogs)
 .object-cell strong {
   overflow: hidden;
   color: var(--ink-700);
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -869,9 +814,9 @@ onMounted(fetchLogs)
 .operator-copy span,
 .object-cell span {
   overflow: hidden;
-  color: #969c91;
+  color: #8d9489;
   font-family: var(--mono);
-  font-size: 7.5px;
+  font-size: 10.5px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -879,7 +824,7 @@ onMounted(fetchLogs)
 .log-description {
   display: block;
   color: var(--ink-700);
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.6;
 }
 
@@ -890,22 +835,22 @@ onMounted(fetchLogs)
 .time-cell span {
   color: var(--ink-700);
   font-family: var(--mono);
-  font-size: 8.5px;
+  font-size: 10.5px;
 }
 
 .time-cell small {
-  color: #969c91;
+  color: #8d9489;
   font-family: var(--mono);
-  font-size: 7.5px;
+  font-size: 10.5px;
 }
 
 .ip-cell {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: #778377;
+  color: #6f7c70;
   font-family: var(--mono);
-  font-size: 8.5px;
+  font-size: 10.5px;
 }
 
 .ip-cell i {
@@ -916,10 +861,10 @@ onMounted(fetchLogs)
 }
 
 .detail-button {
-  height: 25px;
+  height: 28px;
   padding: 0 4px;
   color: var(--muted-dark);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .detail-button:hover {
@@ -928,7 +873,7 @@ onMounted(fetchLogs)
 
 .detail-button :deep(.el-icon) {
   margin-left: 2px;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .ledger-footer {
@@ -936,7 +881,7 @@ onMounted(fetchLogs)
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 10px 18px;
+  padding: 12px 18px;
   border-top: 1px solid var(--line);
 }
 
@@ -944,9 +889,8 @@ onMounted(fetchLogs)
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #969c91;
-  font-family: var(--mono);
-  font-size: 7px;
+  color: #8e9489;
+  font-size: 10.5px;
 }
 
 .ledger-summary i {
@@ -968,22 +912,22 @@ onMounted(fetchLogs)
 .empty-index {
   color: #c8c3b6;
   font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: 0.08em;
+  font-size: 10px;
+  letter-spacing: 0.06em;
 }
 
 .empty-ledger h3 {
   margin: 0;
   color: var(--ink-700);
   font-family: var(--serif);
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
 }
 
 .empty-ledger p {
   margin: 0;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11.5px;
 }
 
 .empty-reset {
@@ -991,7 +935,7 @@ onMounted(fetchLogs)
   padding: 0;
   color: var(--accent);
   background: transparent;
-  font-size: 9px;
+  font-size: 11px;
   cursor: pointer;
 }
 
@@ -1003,25 +947,18 @@ onMounted(fetchLogs)
 /* ---------- 详情弹窗 ---------- */
 .detail-header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 20px;
-  padding: 20px 22px 15px;
+  padding: 18px 22px 14px;
   border-bottom: 1px solid var(--line);
 }
 
 .detail-header span {
-  color: #9a725e;
-  font-family: var(--mono);
-  font-size: 6px;
-  letter-spacing: 0.1em;
-}
-
-.detail-header p {
-  margin: 5px 0 0;
-  color: #9ca095;
-  font-family: var(--mono);
-  font-size: 7px;
+  color: var(--ink-700);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
 .detail-close {
@@ -1052,17 +989,17 @@ onMounted(fetchLogs)
   gap: 12px;
 }
 
-.detail-status-row > span {
-  color: #989d92;
+.detail-time {
+  color: #8e9489;
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 11px;
 }
 
 .detail-body > h2 {
   margin: 14px 0 20px;
   color: var(--ink-900);
   font-family: var(--serif);
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 700;
   line-height: 1.45;
   letter-spacing: -0.02em;
@@ -1088,31 +1025,30 @@ onMounted(fetchLogs)
 }
 
 .detail-grid dt {
-  color: #a0a398;
-  font-family: var(--mono);
-  font-size: 6px;
-  letter-spacing: 0.06em;
+  color: #8f958a;
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
 }
 
 .detail-grid dd {
-  margin: 3px 0 0;
+  margin: 4px 0 0;
   color: var(--ink-700);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.55;
   word-break: break-all;
 }
 
 .detail-grid dd small {
   display: block;
-  margin-top: 1px;
-  color: #989d92;
+  margin-top: 2px;
+  color: #8e9489;
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 10.5px;
 }
 
 .detail-grid .mono {
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 11px;
 }
 
 .detail-readonly {
@@ -1121,40 +1057,31 @@ onMounted(fetchLogs)
   gap: 9px;
   margin-top: 15px;
   padding: 10px 12px;
-  color: #8c9086;
+  color: #81877c;
   background: #f2ede2;
-  font-size: 8px;
+  font-size: 10.5px;
   line-height: 1.6;
 }
 
 .detail-readonly span {
   flex: 0 0 auto;
   color: var(--accent);
-  font-family: var(--mono);
-  font-size: 6px;
-  letter-spacing: 0.07em;
+  font-size: 10px;
+  font-weight: 700;
 }
 
 .detail-actions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  justify-content: flex-end;
   padding: 12px 22px 16px;
   border-top: 1px solid var(--line);
 }
 
-.detail-actions > span {
-  color: #a0a398;
-  font-family: var(--mono);
-  font-size: 6px;
-  letter-spacing: 0.06em;
-}
-
 .detail-actions :deep(.el-button) {
   min-width: 78px;
-  height: 34px;
-  font-size: 9px;
+  height: 36px;
+  font-size: 11px;
 }
 
 @media (max-width: 1150px) {
@@ -1188,7 +1115,7 @@ onMounted(fetchLogs)
 
 @media (max-width: 760px) {
   .page-heading h1 {
-    font-size: 34px;
+    font-size: 36px;
   }
 
   .title-line {

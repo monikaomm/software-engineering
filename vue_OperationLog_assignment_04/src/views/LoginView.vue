@@ -86,53 +86,21 @@ async function handleLogin() {
         <div class="story-brand">
           <span class="story-mark">04</span>
           <div>
-            <strong>OPERATION LEDGER</strong>
-            <span>操作台账 · 内部审计</span>
+            <strong>操作台账</strong>
+            <span>内部审计系统</span>
           </div>
         </div>
-        <span class="story-code">INTERNAL / 2026</span>
       </header>
 
       <div class="story-body">
-        <p class="story-eyebrow"><span></span> AUDIT TRAIL / SYSTEM 04</p>
-        <h1>每一次操作，<br /><em>都有迹可循。</em></h1>
-        <p class="story-lead">
-          登录、创建、修改与删除，都会在成功之后留下记录。<br />
-          这份台账只允许新增和查看，不允许编辑与删除。
-        </p>
-
-        <div class="story-facts">
-          <div>
-            <span>01</span>
-            <p>成功才记录<small>失败操作不会产生无效日志</small></p>
-          </div>
-          <div>
-            <span>02</span>
-            <p>只读审计<small>日志不可编辑、不可删除</small></p>
-          </div>
-          <div>
-            <span>03</span>
-            <p>全量留痕<small>操作人、对象、时间与 IP</small></p>
-          </div>
-        </div>
+        <h1>操作日志<br /><em>审计工作台</em></h1>
       </div>
-
-      <footer class="story-footer">
-        <span>READ ONLY / AUDIT READY</span>
-        <span>LOCAL MOCK · V0.4</span>
-      </footer>
     </section>
 
     <section class="login-panel" aria-label="登录">
-      <header class="panel-top">
-        <span>SECURE ACCESS</span>
-        <span>内部系统 / 仅限授权人员</span>
-      </header>
-
       <div class="login-form-wrap">
-        <p class="form-eyebrow">WELCOME BACK</p>
         <h2>登录审计工作台</h2>
-        <p class="form-lead">使用管理员账号进入操作台账。</p>
+        <p class="form-lead">使用管理员账号登录。</p>
 
         <el-form
           ref="formRef"
@@ -143,10 +111,7 @@ async function handleLogin() {
           hide-required-asterisk
         >
           <el-form-item prop="account">
-            <label class="field-label" for="login-account">
-              账号
-              <span>ACCOUNT</span>
-            </label>
+            <label class="field-label" for="login-account">账号</label>
             <el-input
               id="login-account"
               v-model="form.account"
@@ -159,10 +124,7 @@ async function handleLogin() {
           </el-form-item>
 
           <el-form-item prop="password">
-            <label class="field-label" for="login-password">
-              密码
-              <span>PASSWORD</span>
-            </label>
+            <label class="field-label" for="login-password">密码</label>
             <el-input
               id="login-password"
               v-model="form.password"
@@ -183,14 +145,14 @@ async function handleLogin() {
             :loading="loading"
             @click="handleLogin"
           >
-            <span>{{ loading ? '正在验证身份' : '进入工作台' }}</span>
+            <span>{{ loading ? '登录中' : '登录' }}</span>
             <el-icon v-if="!loading"><Right /></el-icon>
           </el-button>
         </el-form>
 
         <div class="demo-box">
           <div class="demo-head">
-            <span>DEMO ACCESS / 演示账号</span>
+            <span>演示账号</span>
             <button type="button" @click="fillDemoAccount">一键填入</button>
           </div>
           <div class="demo-values">
@@ -198,16 +160,7 @@ async function handleLogin() {
             <span>密码 <code>{{ DEMO_CREDENTIALS.password }}</code></span>
           </div>
         </div>
-
-        <p class="login-note">
-          本项目使用纯前端 Mock 与 localStorage。 所有业务操作都会在成功后写入日志，刷新页面不会丢失。
-        </p>
       </div>
-
-      <footer class="panel-footer">
-        <span>INTERNAL USE ONLY</span>
-        <span>MOCK API · LOCAL STORAGE</span>
-      </footer>
     </section>
   </div>
 </template>
@@ -275,13 +228,13 @@ async function handleLogin() {
 
 .story-mark {
   display: grid;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   place-items: center;
   color: var(--ink-950);
   background: #eee7d7;
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
   box-shadow: 3px 3px 0 var(--accent);
 }
@@ -293,31 +246,25 @@ async function handleLogin() {
 }
 
 .story-brand strong {
-  font-family: var(--mono);
-  font-size: 8px;
-  letter-spacing: 0.13em;
+  color: #f0e9da;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
 
 .story-brand span {
-  color: #849487;
-  font-size: 8px;
-  letter-spacing: 0.06em;
-}
-
-.story-code {
-  color: #6f8175;
-  font-family: var(--mono);
-  font-size: 6.5px;
-  letter-spacing: 0.09em;
+  color: #91a093;
+  font-size: 11px;
+  letter-spacing: 0.03em;
 }
 
 .story-body {
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 650px;
+  max-width: 700px;
   margin: auto 0;
-  padding: 58px 0 48px;
+  padding: 0;
 }
 
 .story-eyebrow,
@@ -339,13 +286,13 @@ async function handleLogin() {
 }
 
 .story-body h1 {
-  max-width: 620px;
-  margin: 18px 0 0;
+  max-width: 700px;
+  margin: 0;
   color: #f0e9da;
   font-family: var(--serif);
-  font-size: clamp(42px, 4.6vw, 64px);
+  font-size: clamp(48px, 5vw, 72px);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.18;
   letter-spacing: -0.055em;
 }
 
@@ -409,10 +356,9 @@ async function handleLogin() {
   justify-content: space-between;
   padding-top: 14px;
   border-top: 1px solid #2f4036;
-  color: #66786c;
-  font-family: var(--mono);
-  font-size: 6px;
-  letter-spacing: 0.09em;
+  color: #7d8e81;
+  font-size: 11.5px;
+  letter-spacing: 0.03em;
 }
 
 .login-panel {
@@ -431,28 +377,22 @@ async function handleLogin() {
   padding-bottom: 16px;
   border-bottom: 1px solid var(--line);
   color: #8d9287;
-  font-family: var(--mono);
-  font-size: 6.5px;
-  letter-spacing: 0.06em;
-}
-
-.panel-top span:last-child {
-  color: #a0a398;
-  font-size: 7px;
+  font-size: 10.5px;
+  letter-spacing: 0.03em;
 }
 
 .login-form-wrap {
   width: 100%;
-  max-width: 380px;
+  max-width: 400px;
   margin: auto;
   padding: 40px 0;
 }
 
 .login-form-wrap h2 {
-  margin: 11px 0 0;
+  margin: 0;
   color: var(--ink-900);
   font-family: var(--serif);
-  font-size: 31px;
+  font-size: 34px;
   font-weight: 700;
   line-height: 1.3;
   letter-spacing: -0.04em;
@@ -461,7 +401,7 @@ async function handleLogin() {
 .form-lead {
   margin: 8px 0 30px;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 13px;
   line-height: 1.7;
 }
 
@@ -479,28 +419,20 @@ async function handleLogin() {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  margin-bottom: 6px;
+  margin-bottom: 7px;
   color: var(--ink-700);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 700;
-  letter-spacing: 0.03em;
-}
-
-.field-label span {
-  color: #a5a79c;
-  font-family: var(--mono);
-  font-size: 6px;
-  font-weight: 400;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.02em;
 }
 
 .login-form :deep(.el-input__wrapper) {
-  min-height: 45px;
+  min-height: 48px;
   background: var(--surface);
 }
 
 .login-form :deep(.el-input__inner) {
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .login-form :deep(.el-input__prefix-inner) {
@@ -510,12 +442,12 @@ async function handleLogin() {
 .login-button {
   display: flex;
   width: 100%;
-  height: 47px;
+  height: 50px;
   align-items: center;
   justify-content: space-between;
-  margin-top: 7px;
-  padding: 0 16px;
-  font-size: 11px;
+  margin-top: 8px;
+  padding: 0 18px;
+  font-size: 13px;
 }
 
 .login-button :deep(.el-icon) {
@@ -534,10 +466,9 @@ async function handleLogin() {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  color: #8b8f83;
-  font-family: var(--mono);
-  font-size: 6.5px;
-  letter-spacing: 0.05em;
+  color: #7f877c;
+  font-size: 11px;
+  letter-spacing: 0.02em;
 }
 
 .demo-head button {
@@ -545,7 +476,7 @@ async function handleLogin() {
   color: var(--accent);
   background: transparent;
   font-family: var(--sans);
-  font-size: 9px;
+  font-size: 11.5px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -558,24 +489,17 @@ async function handleLogin() {
 .demo-values {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 20px;
-  margin-top: 8px;
+  gap: 10px 22px;
+  margin-top: 9px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11.5px;
 }
 
 .demo-values code {
   margin-left: 4px;
   color: var(--ink-800);
   font-family: var(--mono);
-  font-size: 9px;
-}
-
-.login-note {
-  margin: 18px 0 0;
-  color: #a0a398;
-  font-size: 8px;
-  line-height: 1.7;
+  font-size: 11.5px;
 }
 
 .panel-footer {
@@ -585,10 +509,9 @@ async function handleLogin() {
   gap: 12px;
   padding-top: 14px;
   border-top: 1px solid var(--line);
-  color: #a0a398;
-  font-family: var(--mono);
-  font-size: 6px;
-  letter-spacing: 0.08em;
+  color: #969b90;
+  font-size: 11.5px;
+  letter-spacing: 0.03em;
 }
 
 @media (max-width: 980px) {
@@ -605,20 +528,14 @@ async function handleLogin() {
 
   .story-body {
     margin: 0;
-    padding: 34px 0 20px;
+    padding: 28px 0 18px;
   }
 
   .story-body h1 {
     max-width: 560px;
-    font-size: 42px;
+    font-size: 46px;
   }
 
-  .story-lead {
-    max-width: 560px;
-    margin-top: 14px;
-  }
-
-  .story-facts,
   .story-footer {
     display: none;
   }
@@ -653,15 +570,11 @@ async function handleLogin() {
   }
 
   .story-body {
-    padding: 24px 0 10px;
+    padding: 22px 0 10px;
   }
 
   .story-body h1 {
-    font-size: 33px;
-  }
-
-  .story-lead {
-    display: none;
+    font-size: 38px;
   }
 
   .story-ghost {
@@ -673,7 +586,6 @@ async function handleLogin() {
     padding: 18px 18px 16px;
   }
 
-  .panel-top span:last-child,
   .panel-footer {
     display: none;
   }
@@ -683,7 +595,7 @@ async function handleLogin() {
   }
 
   .login-form-wrap h2 {
-    font-size: 27px;
+    font-size: 30px;
   }
 }
 </style>

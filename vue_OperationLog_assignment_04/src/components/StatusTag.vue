@@ -23,11 +23,11 @@ const label = computed(() => (props.status === 'active' ? '启用' : '停用'))
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 20px;
-  padding: 0 7px;
+  height: 22px;
+  padding: 0 8px;
   border: 1px solid;
   border-radius: 1px;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   line-height: 1;
 }

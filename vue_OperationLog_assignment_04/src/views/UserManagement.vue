@@ -100,20 +100,17 @@ const pagedUsers = computed(() => {
 })
 
 const stats = computed(() => [
-  { label: '成员总数', en: 'TOTAL', value: users.value.length },
+  { label: '成员总数', value: users.value.length },
   {
     label: '启用账号',
-    en: 'ACTIVE',
     value: users.value.filter((user) => user.status === 'active').length,
   },
   {
     label: '停用账号',
-    en: 'DISABLED',
     value: users.value.filter((user) => user.status === 'disabled').length,
   },
   {
     label: '管理角色',
-    en: 'ADMINS',
     value: users.value.filter((user) => user.role.includes('管理员')).length,
   },
 ])
@@ -312,25 +309,20 @@ onMounted(loadUsers)
   <div class="users-page">
     <section class="page-heading">
       <div class="heading-copy">
-        <p class="eyebrow"><span></span>SUBJECT DIRECTORY / 成员主体</p>
         <h1>用户管理</h1>
-        <p class="page-lead">
-          维护可进入系统的成员与角色。每一次新增、修改、删除成功后，都会自动写入操作日志。
-        </p>
       </div>
 
       <button class="add-button" type="button" @click="openCreateDialog">
         <el-icon><Plus /></el-icon>
         <span>新增成员</span>
-        <small>NEW</small>
       </button>
     </section>
 
     <div class="stat-strip">
-      <div v-for="(item, index) in stats" :key="item.en" class="stat-cell">
+      <div v-for="(item, index) in stats" :key="item.label" class="stat-cell">
         <span class="stat-index">0{{ index + 1 }}</span>
         <div>
-          <span class="stat-label">{{ item.label }}<small>{{ item.en }}</small></span>
+          <span class="stat-label">{{ item.label }}</span>
           <strong>{{ item.value }}</strong>
         </div>
       </div>
@@ -341,7 +333,6 @@ onMounted(loadUsers)
         <div class="directory-title">
           <span class="section-index">01</span>
           <h2>成员目录</h2>
-          <span class="title-en">MEMBER DIRECTORY</span>
         </div>
 
         <div class="toolbar-actions">
@@ -471,10 +462,7 @@ onMounted(loadUsers)
     >
       <template #header>
         <div class="dialog-head">
-          <div>
-            <span>USER RECORD / 成员档案</span>
-            <h2>{{ dialogTitle }}</h2>
-          </div>
+          <h2>{{ dialogTitle }}</h2>
           <button class="dialog-close" type="button" aria-label="关闭" @click="dialogVisible = false">
             ×
           </button>
@@ -533,7 +521,7 @@ onMounted(loadUsers)
 
         <p class="dialog-note">
           <span>!</span>
-          保存成功后会生成一条操作日志。登录账号创建后不可修改，避免与当前登录态产生歧义。
+          保存后会写入操作日志；登录账号不可修改。
         </p>
       </div>
 
@@ -583,7 +571,7 @@ onMounted(loadUsers)
   margin: 0;
   color: var(--ink-900);
   font-family: var(--serif);
-  font-size: 43px;
+  font-size: 46px;
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.055em;
@@ -599,11 +587,11 @@ onMounted(loadUsers)
 
 .add-button {
   display: flex;
-  height: 42px;
+  height: 44px;
   flex: 0 0 auto;
   align-items: center;
   gap: 8px;
-  padding: 0 15px;
+  padding: 0 17px;
   color: #f5efe2;
   background: var(--ink-800);
   cursor: pointer;
@@ -615,17 +603,9 @@ onMounted(loadUsers)
 }
 
 .add-button span {
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-}
-
-.add-button small {
-  margin-left: 5px;
-  color: #a8b4a8;
-  font-family: var(--mono);
-  font-size: 6px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.03em;
 }
 
 .stat-strip {
@@ -651,7 +631,7 @@ onMounted(loadUsers)
 .stat-index {
   color: #a4a69b;
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 10.5px;
 }
 
 .stat-cell > div {
@@ -664,22 +644,14 @@ onMounted(loadUsers)
 
 .stat-label {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11.5px;
   line-height: 1.5;
-}
-
-.stat-label small {
-  display: block;
-  color: #a6a89d;
-  font-family: var(--mono);
-  font-size: 6px;
-  letter-spacing: 0.07em;
 }
 
 .stat-cell strong {
   color: var(--ink-800);
   font-family: var(--serif);
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 700;
   line-height: 1;
 }
@@ -707,23 +679,16 @@ onMounted(loadUsers)
 .section-index {
   color: var(--accent);
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 10.5px;
 }
 
 .directory-title h2 {
   margin: 0;
   color: var(--ink-800);
   font-family: var(--serif);
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
   letter-spacing: 0.02em;
-}
-
-.title-en {
-  color: #9fa297;
-  font-family: var(--mono);
-  font-size: 6px;
-  letter-spacing: 0.1em;
 }
 
 .toolbar-actions {
@@ -733,13 +698,13 @@ onMounted(loadUsers)
 }
 
 .member-search {
-  width: 265px;
+  width: 285px;
 }
 
 .refresh-button {
-  height: 32px;
+  height: 36px;
   color: var(--muted-dark);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .table-wrap {
@@ -748,7 +713,7 @@ onMounted(loadUsers)
 }
 
 .table-wrap :deep(.el-table) {
-  min-width: 960px;
+  min-width: 1000px;
 }
 
 .member-cell {
@@ -782,7 +747,7 @@ onMounted(loadUsers)
   align-items: center;
   gap: 6px;
   color: var(--ink-800);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 
@@ -790,16 +755,16 @@ onMounted(loadUsers)
   padding: 1px 4px;
   color: var(--accent);
   border: 1px solid #dfb7a6;
-  font-size: 6px;
+  font-size: 10px;
   font-style: normal;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
 }
 
 .member-account {
   color: #8d9489;
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 10.5px;
   letter-spacing: 0.02em;
 }
 
@@ -811,19 +776,19 @@ onMounted(loadUsers)
 
 .two-line-cell strong {
   color: var(--ink-700);
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 600;
 }
 
 .two-line-cell span {
-  color: #8e958a;
-  font-size: 8px;
+  color: #858c81;
+  font-size: 10.5px;
 }
 
 .contact-cell span:first-child {
   color: var(--ink-700);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 10.5px;
 }
 
 .time-cell {
@@ -836,18 +801,18 @@ onMounted(loadUsers)
 .time-cell span {
   color: var(--ink-700);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 10.5px;
 }
 
 .time-cell small {
-  color: #969d92;
+  color: #8e958a;
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 10.5px;
 }
 
 .empty-value {
-  color: #a6aa9f;
-  font-size: 8px;
+  color: #979d92;
+  font-size: 10.5px;
 }
 
 .row-actions {
@@ -858,10 +823,10 @@ onMounted(loadUsers)
 }
 
 .text-action {
-  height: 26px;
+  height: 28px;
   padding: 0 5px;
   color: var(--muted-dark);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .text-action:hover {
@@ -890,9 +855,8 @@ onMounted(loadUsers)
 }
 
 .directory-footer > span {
-  color: #969c91;
-  font-family: var(--mono);
-  font-size: 7px;
+  color: #8e9489;
+  font-size: 10.5px;
 }
 
 .directory-empty {
@@ -914,43 +878,36 @@ onMounted(loadUsers)
   margin: 0;
   color: var(--ink-700);
   font-family: var(--serif);
-  font-size: 16px;
+  font-size: 19px;
 }
 
 .directory-empty p {
   margin: 0;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .directory-empty :deep(.el-button) {
   margin-top: 5px;
   color: var(--accent);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 /* ---------- 对话框 ---------- */
 .dialog-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 20px;
-  padding: 20px 22px 16px;
+  padding: 18px 22px 14px;
   border-bottom: 1px solid var(--line);
 }
 
-.dialog-head span {
-  color: #9a725e;
-  font-family: var(--mono);
-  font-size: 6px;
-  letter-spacing: 0.1em;
-}
-
 .dialog-head h2 {
-  margin: 5px 0 0;
+  margin: 0;
   color: var(--ink-900);
   font-family: var(--serif);
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 700;
   letter-spacing: -0.025em;
 }
@@ -992,12 +949,12 @@ onMounted(loadUsers)
 
 .dialog-body :deep(.el-form-item__label) {
   padding-bottom: 4px;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .dialog-body :deep(.el-input__wrapper),
 .dialog-body :deep(.el-select__wrapper) {
-  min-height: 36px;
+  min-height: 38px;
 }
 
 .dialog-note {
@@ -1006,23 +963,23 @@ onMounted(loadUsers)
   gap: 8px;
   margin: 4px 0 0;
   padding: 10px 11px;
-  color: #8b8f84;
+  color: #81877c;
   background: #f2ede2;
-  font-size: 8px;
+  font-size: 10.5px;
   line-height: 1.65;
 }
 
 .dialog-note span {
   display: grid;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   flex: 0 0 auto;
   place-items: center;
   border: 1px solid #c9a28f;
   border-radius: 50%;
   color: var(--accent);
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 10px;
 }
 
 .dialog-actions {
@@ -1035,13 +992,13 @@ onMounted(loadUsers)
 
 .dialog-actions :deep(.el-button) {
   min-width: 90px;
-  height: 36px;
-  font-size: 10px;
+  height: 38px;
+  font-size: 11.5px;
 }
 
 @media (max-width: 1100px) {
   .page-heading h1 {
-    font-size: 38px;
+    font-size: 40px;
   }
 
   .stat-strip {
@@ -1065,7 +1022,7 @@ onMounted(loadUsers)
   }
 
   .page-heading h1 {
-    font-size: 34px;
+    font-size: 36px;
   }
 
   .directory-toolbar {

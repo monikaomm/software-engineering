@@ -8,30 +8,10 @@ export const OPERATION_TYPES = Object.freeze({
 export const OPERATION_ALL = 'ALL'
 
 export const OPERATION_META = Object.freeze({
-  LOGIN: {
-    label: '登录',
-    tone: 'login',
-    hint: '身份进入',
-    source: '登录模块',
-  },
-  CREATE: {
-    label: '新增',
-    tone: 'create',
-    hint: '新建主体',
-    source: '用户管理',
-  },
-  UPDATE: {
-    label: '修改',
-    tone: 'update',
-    hint: '字段变更',
-    source: '用户管理',
-  },
-  DELETE: {
-    label: '删除',
-    tone: 'delete',
-    hint: '移除主体',
-    source: '用户管理',
-  },
+  LOGIN: { label: '登录', tone: 'login' },
+  CREATE: { label: '新增', tone: 'create' },
+  UPDATE: { label: '修改', tone: 'update' },
+  DELETE: { label: '删除', tone: 'delete' },
 })
 
 export const OPERATION_OPTIONS = [
@@ -52,12 +32,5 @@ export const AUDIT_SOURCES = Object.freeze({
 })
 
 export function getOperationMeta(type) {
-  return (
-    OPERATION_META[type] ?? {
-      label: type || '未知',
-      tone: 'default',
-      hint: '未知操作',
-      source: '系统',
-    }
-  )
+  return OPERATION_META[type] ?? { label: type || '未知', tone: 'default' }
 }

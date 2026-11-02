@@ -29,14 +29,14 @@ const meta = computed(() => getOperationMeta(props.type))
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 21px;
-  padding: 0 7px;
+  height: 23px;
+  padding: 0 8px;
   border: 1px solid transparent;
   border-radius: 1px;
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 700;
   line-height: 1;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   white-space: nowrap;
 }
 

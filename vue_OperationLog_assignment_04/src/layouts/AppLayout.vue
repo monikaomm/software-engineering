@@ -16,14 +16,12 @@ const navItems = [
     to: '/logs',
     index: '01',
     label: '操作日志',
-    en: 'AUDIT TRAIL',
     icon: Document,
   },
   {
     to: '/users',
     index: '02',
     label: '用户管理',
-    en: 'SUBJECTS',
     icon: User,
   },
 ]
@@ -56,14 +54,9 @@ async function handleLogout() {
         <div class="brand">
           <span class="brand-number">04</span>
           <div class="brand-copy">
-            <strong>OPERATION LEDGER</strong>
-            <span>操作台账 · 内部审计</span>
+            <strong>操作台账</strong>
+            <span>内部审计</span>
           </div>
-        </div>
-
-        <div class="sidebar-rule">
-          <span>AUDIT SYSTEM</span>
-          <span>2026 / INTERNAL</span>
         </div>
 
         <nav class="sidebar-nav" aria-label="主导航">
@@ -72,7 +65,6 @@ async function handleLogout() {
             <el-icon class="nav-icon"><component :is="item.icon" /></el-icon>
             <span class="nav-copy">
               <strong>{{ item.label }}</strong>
-              <small>{{ item.en }}</small>
             </span>
             <span class="nav-arrow" aria-hidden="true">↗</span>
           </RouterLink>
@@ -82,17 +74,14 @@ async function handleLogout() {
       <div class="sidebar-bottom">
         <div class="readonly-note">
           <span class="note-mark">!</span>
-          <p>
-            审计记录只读
-            <small>日志仅支持新增与查看</small>
-          </p>
+          <p>日志只读</p>
         </div>
 
         <div class="user-card">
           <span class="user-avatar">{{ authStore.initials }}</span>
           <div class="user-copy">
             <strong>{{ authStore.displayName }}</strong>
-            <span>{{ authStore.account }} · {{ authStore.currentUser?.role }}</span>
+            <span>{{ authStore.account }}</span>
           </div>
           <button class="logout-button" type="button" aria-label="退出登录" @click="handleLogout">
             <el-icon><SwitchButton /></el-icon>
@@ -104,13 +93,10 @@ async function handleLogout() {
     <div class="main-shell">
       <header class="main-topbar">
         <div class="breadcrumb">
-          <span class="breadcrumb-root">OPERATIONS</span>
-          <span class="breadcrumb-divider">/</span>
           <strong>{{ currentTitle }}</strong>
         </div>
 
         <div class="topbar-meta">
-          <span class="readonly-pill"><i></i>AUDIT READ ONLY</span>
           <span class="topbar-date">{{ today }}</span>
         </div>
       </header>
@@ -118,12 +104,6 @@ async function handleLogout() {
       <main class="main-content">
         <RouterView />
       </main>
-
-      <footer class="main-footer">
-        <span>OPERATION LEDGER / 04</span>
-        <span>仅限内部使用 · 所有操作均留痕</span>
-        <span>MOCK / LOCAL STORAGE</span>
-      </footer>
     </div>
   </div>
 </template>
@@ -181,17 +161,17 @@ async function handleLogout() {
 .brand-copy strong {
   overflow: hidden;
   color: #f3edde;
-  font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: 0.12em;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .brand-copy span {
-  color: #87968a;
-  font-size: 9px;
-  letter-spacing: 0.04em;
+  color: #8f9e92;
+  font-size: 11px;
+  letter-spacing: 0.03em;
 }
 
 .sidebar-rule {
@@ -252,11 +232,11 @@ async function handleLogout() {
 }
 
 .nav-index {
-  width: 18px;
-  color: #607268;
+  width: 20px;
+  color: #7b8b80;
   font-family: var(--mono);
-  font-size: 7px;
-  letter-spacing: 0.04em;
+  font-size: 10.5px;
+  letter-spacing: 0.03em;
 }
 
 .nav-item.router-link-active .nav-index {
@@ -281,26 +261,15 @@ async function handleLogout() {
 }
 
 .nav-copy strong {
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 600;
-  letter-spacing: 0.05em;
-}
-
-.nav-copy small {
-  color: #75867a;
-  font-family: var(--mono);
-  font-size: 6.5px;
-  letter-spacing: 0.08em;
-}
-
-.nav-item.router-link-active .nav-copy small {
-  color: #9aad9e;
+  letter-spacing: 0.04em;
 }
 
 .nav-arrow {
   color: #607268;
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 11px;
   opacity: 0;
   transition: opacity 0.18s ease;
 }
@@ -326,30 +295,23 @@ async function handleLogout() {
 
 .note-mark {
   display: grid;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   flex: 0 0 auto;
   place-items: center;
   border: 1px solid #8c5a47;
   border-radius: 50%;
   color: #c68d74;
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 10px;
 }
 
 .readonly-note p {
   margin: 0;
-  color: #c8c2b4;
-  font-size: 9px;
+  color: #d4cec0;
+  font-size: 11.5px;
   font-weight: 600;
   line-height: 1.5;
-}
-
-.readonly-note small {
-  display: block;
-  color: #73857a;
-  font-size: 8px;
-  font-weight: 400;
 }
 
 .user-card {
@@ -384,7 +346,7 @@ async function handleLogout() {
 .user-copy strong {
   overflow: hidden;
   color: #ede6d8;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -392,9 +354,9 @@ async function handleLogout() {
 
 .user-copy span {
   overflow: hidden;
-  color: #7f9083;
+  color: #8d9d90;
   font-family: var(--mono);
-  font-size: 6.5px;
+  font-size: 10.5px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -442,25 +404,14 @@ async function handleLogout() {
   align-items: center;
   gap: 9px;
   color: var(--muted);
-  font-size: 9px;
-}
-
-.breadcrumb-root {
-  font-family: var(--mono);
-  font-size: 7px;
-  letter-spacing: 0.12em;
-}
-
-.breadcrumb-divider {
-  color: var(--line-strong);
-  font-family: var(--mono);
+  font-size: 11.5px;
 }
 
 .breadcrumb strong {
   color: var(--ink-700);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
 }
 
 .topbar-meta {
@@ -474,9 +425,8 @@ async function handleLogout() {
   align-items: center;
   gap: 5px;
   color: #6a7b6e;
-  font-family: var(--mono);
-  font-size: 6.5px;
-  letter-spacing: 0.08em;
+  font-size: 10.5px;
+  letter-spacing: 0.03em;
 }
 
 .readonly-pill i {
@@ -489,8 +439,8 @@ async function handleLogout() {
 .topbar-date {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 7px;
-  letter-spacing: 0.03em;
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
 }
 
 .main-content {
@@ -678,7 +628,7 @@ async function handleLogout() {
   }
 
   .readonly-pill {
-    font-size: 6px;
+    font-size: 10px;
   }
 }
 </style>
