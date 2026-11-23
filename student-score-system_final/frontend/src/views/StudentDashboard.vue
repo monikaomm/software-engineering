@@ -1,5 +1,5 @@
-<template>
-  <div class="dashboard">
+﻿<template>
+  <div ref="reportRoot" class="dashboard">
 
     <!-- 页面标题 -->
     <div class="page-header">
@@ -8,7 +8,7 @@
         <p>一名学生的各科表现、班级位置与需要注意的科目。</p>
       </div>
 
-      <div class="student-select">
+      <div class="student-select" data-html2canvas-ignore>
         <input
           v-model="studentKeyword"
           type="text"
@@ -39,11 +39,23 @@
           {{ filteredStudents.length }} / {{ students.length }}
         </span>
       </div>
+
+
+      <!-- 导出 PDF（第三次作业的成果）：不打印控件本身 -->
+      <div class="header-actions" data-html2canvas-ignore>
+        <button
+          class="export-button"
+          :disabled="isExporting"
+          @click="exportReport"
+        >
+          {{ isExporting ? (stage || '正在导出…') : '导出 PDF' }}
+        </button>
+      </div>
     </div>
 
 
     <!-- 学生 + 核心数据 -->
-    <section class="sheet profile">
+    <section class="sheet profile" data-pdf-block>
 
       <div class="profile-id">
         <p class="stat-label">姓名</p>
@@ -142,7 +154,7 @@
     >
 
       <!-- 柱状图 -->
-      <section class="sheet">
+      <section class="sheet" data-pdf-block>
         <div class="sheet-bar">
           <h3>各科成绩</h3>
           <span>语文/数学/外语满分 150，其余满分 100</span>
@@ -158,7 +170,7 @@
 
 
       <!-- 雷达图 -->
-      <section class="sheet">
+      <section class="sheet" data-pdf-block>
         <div class="sheet-bar">
           <h3>选科均衡度</h3>
 
@@ -184,6 +196,7 @@
     <section
       v-if="pickedScores.length > 0"
       class="sheet score-card"
+      data-pdf-block
     >
 
       <div class="card-title">
@@ -299,6 +312,42 @@ import {
 } from 'vue'
 
 import * as echarts from 'echarts'
+
+import { usePdfExport } from '../composables/usePdfExport.js'
+
+
+// ========================
+// 导出 PDF
+// ========================
+
+const reportRoot = ref(null)
+
+const { isExporting, stage, exportPdf } = usePdfExport()
+
+async function exportReport() {
+
+  if (!reportRoot.value) {
+    return
+  }
+
+  if (!studentInfo.value) {
+    window.alert('请先选择一个学生。')
+    return
+  }
+
+  try {
+
+    const name = `成绩单-${studentInfo.value.name}-${studentInfo.value.student_no}.pdf`
+
+    await exportPdf(reportRoot.value, name)
+
+  } catch (error) {
+
+    window.alert(error.message || '导出失败，请重试。')
+
+  }
+
+}
 
 
 // ========================
@@ -1628,4 +1677,35 @@ onBeforeUnmount(() => {
 
 }
 
+</style>
+
+<style scoped>
+/* 导出 PDF 按钮：放在页面右上，跟着标题走 */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.export-button {
+  height: 34px;
+  padding: 0 14px;
+
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--sheet);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.export-button:hover {
+  background: #2e342f;
+  border-color: #2e342f;
+  color: var(--sheet);
+}
+
+.export-button:disabled {
+  opacity: .6;
+  cursor: progress;
+}
 </style>

@@ -1,5 +1,8 @@
 <template>
-  <div class="app" :class="{ 'rail-narrow': narrow }">
+  <!-- 登录页不套后台框架 -->
+  <router-view v-if="isAuthPage" />
+
+  <div v-else class="app" :class="{ 'rail-narrow': narrow }">
 
     <!-- ============================================================
          左侧导航
@@ -54,6 +57,14 @@
          内容区
          ============================================================ -->
     <main class="canvas">
+
+      <!-- 顶栏：当前页面名 + 登录用户（退出登录在这里） -->
+      <div class="topbar">
+        <span class="topbar-title">{{ pageTitle }}</span>
+
+        <UserMenu />
+      </div>
+
       <router-view v-slot="{ Component }">
         <component :is="Component" />
       </router-view>
@@ -65,13 +76,27 @@
 
 <script setup>
 
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { useRoute } from 'vue-router'
+
+import UserMenu from './components/UserMenu.vue'
+import { useAuthStore } from './stores/auth.js'
 
 
 const narrow = ref(false)
 
+const route = useRoute()
 
-const navGroups = [
+const auth = useAuthStore()
+
+
+// 登录页自带整屏布局，不套左侧导航和顶栏
+const isAuthPage = computed(() => route.path === '/login')
+
+const pageTitle = computed(() => route.meta?.title || '')
+
+
+const baseNavGroups = [
   {
     title: '概览',
     items: [
@@ -148,6 +173,40 @@ const navGroups = [
     ]
   }
 ]
+
+
+// 管理员才看得到的「系统管理」分组
+const ADMIN_GROUP = {
+  title: '系统管理',
+  items: [
+    {
+      to: '/admin',
+      label: '后台概览',
+      icon: 'M3.5 3.5h5v5h-5v-5zm8 0h5v5h-5v-5zm-8 8h5v5h-5v-5zm8 0h5v5h-5v-5z'
+    },
+    {
+      to: '/admin/users',
+      label: '账号管理',
+      icon: 'M10 10.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4 16.5c0-2.2 2.7-3.5 6-3.5s6 1.3 6 3.5'
+    },
+    {
+      to: '/admin/logs',
+      label: '操作日志',
+      icon: 'M5 4.5h10v12H5v-12zM7.5 8h5M7.5 10.5h5M7.5 13h3'
+    }
+  ]
+}
+
+
+const navGroups = computed(() => {
+
+  if (!auth.isAdmin) {
+    return baseNavGroups
+  }
+
+  return [...baseNavGroups, ADMIN_GROUP]
+
+})
 
 </script>
 
@@ -267,8 +326,31 @@ td.num,
   flex: 1;
   min-width: 0;
   margin-left: var(--rail);
-  padding: 44px 40px 72px;
+  padding: 24px 40px 72px;
   transition: margin-left .22s cubic-bezier(.4, 0, .2, 1);
+}
+
+
+/* 顶栏：页面名 + 当前登录用户 */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+
+  max-width: 1180px;
+  margin: 0 auto 16px;
+  padding-bottom: 12px;
+
+  border-bottom: 1px solid var(--rule-soft);
+  text-align: left;
+}
+
+
+.topbar-title {
+  color: var(--ink-45);
+  font-size: 12.5px;
+  letter-spacing: .1em;
 }
 
 
@@ -1046,7 +1128,7 @@ td.col-num {
 @media (max-width: 1000px) {
 
   .canvas {
-    padding: 32px 22px 56px;
+    padding: 18px 22px 56px;
   }
 
 }

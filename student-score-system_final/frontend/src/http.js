@@ -25,6 +25,35 @@ const nativeFetch = window.fetch.bind(window)
 const pending = new Set()
 
 
+// 给请求补上登录令牌。
+// 老页面里是裸 fetch，没走统一的请求封装，
+// 在这里一次性补上，不用去改十几个页面的每一条请求。
+function withToken(headers) {
+
+  const token = localStorage.getItem('score.token')
+
+  if (!token) {
+    return headers
+  }
+
+  if (typeof Headers !== 'undefined' && headers instanceof Headers) {
+
+    const copy = new Headers(headers)
+
+    copy.set('Authorization', `Bearer ${token}`)
+
+    return copy
+
+  }
+
+  return {
+    ...(headers || {}),
+    Authorization: `Bearer ${token}`
+  }
+
+}
+
+
 // ============================================================
 // 中止上一个页面的请求（由路由在切换前调用）
 // ============================================================
@@ -76,17 +105,37 @@ window.fetch = function (input, init) {
   pending.add(item)
 
 
+  // 老页面里写的是裸 fetch('http://127.0.0.1:8000/api/...')，
+  // 这里统一补上登录令牌，免得去改十几个页面的每一条请求。
+  const init2 = {
+    ...init,
+    signal: item.controller.signal,
+    headers: withToken(init && init.headers)
+  }
+
+
   return nativeFetch(
     input,
-    {
-      ...init,
-      signal: item.controller.signal
-    }
+    init2
   ).then(
 
     response => {
 
       pending.delete(item)
+
+
+      // 令牌过期：清掉本地登录态，回登录页重新来过
+      if (response.status === 401) {
+
+        localStorage.removeItem('score.token')
+        localStorage.removeItem('score.user')
+
+        if (!window.location.pathname.startsWith('/login')) {
+          window.location.replace('/login')
+        }
+
+      }
+
 
       return response
 

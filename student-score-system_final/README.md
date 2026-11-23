@@ -6,6 +6,9 @@
 **下载下来双击 `run_gui.bat` 就能用**：只需要装 Python，不用装数据库。
 系统里自带一份完整的示例数据（34 个班 / 1332 名学生 / 10 门科目 / 7992 条成绩）。
 
+**带登录与后台管理**：管理员可进「账号管理 / 操作日志」，
+教师只能用教学功能；操作日志由后端自动记录，不用手写埋点。
+
 ---
 
 ## 一、运行环境
@@ -56,7 +59,22 @@ venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
 
 关闭标题为「成绩系统-后端」的窗口即可。
 
-## 三、功能
+## 三、登录账号
+
+第一次启动时 `init_db.py` 会自动建两个账号（表里已有账号就不会覆盖）：
+
+| 账号 | 密码 | 角色 | 能做什么 |
+|---|---|---|---|
+| `admin` | `admin123` | 管理员 | 全部教学功能 + 账号管理 + 操作日志 |
+| `teacher` | `teacher123` | 教师 | 教学功能（学生/班级/科目/成绩/分析/预警/个人看板） |
+
+- 登录页有**验证码**（服务端出的四则运算题，答案不在前端代码里），点图片可以换一张。
+- 登录后右上角是账号菜单，可以在里面**修改密码**或**退出登录**。
+- 管理员在「账号管理」里可以新增账号、重置密码（默认重置成 `123456`）、停用或删除账号。
+- 令牌默认 12 小时有效。想改签名密钥或有效期，在 `backend/.env` 里设
+  `AUTH_SECRET` 与 `AUTH_TOKEN_TTL`（秒）；不设就用内置的开发用串。
+
+## 四、功能
 
 - **基础档案**：学生的增删改查（可按班级筛选、按姓名/学号搜索、分页）；
   班级维护；科目维护（名称与满分可改，支持新增课程）。
@@ -70,9 +88,18 @@ venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
   黑线是本人成绩，浅红虚线是全校平均，浅蓝虚线是本班平均）。
 - **异常分数预警**：低于满分 60% 记「不及格」、低于 50% 记「低分预警」，
   在成绩列表、批量录入、预警页和个人成绩页都有标记。
+- **登录与权限**：验证码登录、令牌鉴权、路由守卫；
+  未登录访问任何接口都会被拒绝（401），教师进后台会被告知没权限（403）。
+- **后台管理**（仅管理员）：账号列表支持关键字 / 角色 / 状态筛选与分页，
+  可新增、修改、重置密码、停用、删除；不允许删掉自己，也不允许把最后一个管理员降级。
+- **操作日志**：中间件自动记录**每一次写操作**（新增 / 修改 / 删除 / 登录 / 退出），
+  含操作人、模块、对象、来源 IP、耗时、成功与否；支持按模块 / 动作 / 结果 /
+  日期筛选、点行展开详情、导出 CSV、清理历史日志。
+- **导出 PDF**：个人成绩页右上角「导出 PDF」，
+  html2canvas 渲染 + jsPDF 按 A4 智能分页（避免把表格行切开），中文不依赖 PDF 字体。
 - **使用方法** 页面：系统内置了完整的操作说明。
 
-## 四、数据说明
+## 五、数据说明
 
 - 数据文件：`backend/data/student_score_system.db`（SQLite，约 1.5 MB）。
 - 自带示例数据：10 门科目（语数外 150 分，其余 100 分）、
@@ -88,7 +115,7 @@ venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
 - 想改用 MySQL：把 `backend/.env` 里的 `DB_ENGINE` 改成 `mysql`，
   填好下面的连接信息，再执行 `venv\Scripts\python.exe init_db.py`（库和表会自动创建）。
 
-## 五、目录结构
+## 六、目录结构
 
 ```
 student-score-system_final/
@@ -98,22 +125,30 @@ student-score-system_final/
 ├── backend/                    后端（FastAPI）
 │   ├── main.py                 入口：API 路由 + 托管前端页面
 │   ├── database.py             数据库连接（默认 SQLite，可切 MySQL）
-│   ├── init_db.py              数据库自检：自动建库建表
+│   ├── init_db.py              数据库自检：自动建库建表 + 建默认账号
+│   ├── security.py             密码摘要（PBKDF2）+ 令牌签发/校验（HMAC）
+│   ├── middleware.py           请求闸门：令牌鉴权 + 写操作记日志
+│   ├── audit.py                操作日志的模块/动作归类与落库
 │   ├── requirements.txt        后端依赖
 │   ├── .env / .env.example     配置（.env 不提交）
 │   ├── data/                   SQLite 数据文件（数据本体，随项目提交）
-│   ├── models/                 ORM 模型：班级/学生/科目/成绩/预警
-│   └── routes/                 接口：班级/学生/科目/成绩/统计/预警
-├── frontend/                   前端（Vue 3 + ECharts）
+│   ├── models/                 ORM 模型：班级/学生/科目/成绩/预警/账号/日志
+│   └── routes/                 接口：班级/学生/科目/成绩/统计/预警/登录/后台
+├── frontend/                   前端（Vue 3 + ECharts + Pinia）
 │   ├── dist/                   构建好的页面（后端直接托管，已提交）
-│   └── src/                    源码：views / components / router
+│   └── src/
+│       ├── views/              页面（含 views/admin/ 后台三个页面）
+│       ├── components/         Pager、UserMenu（账号菜单/改密码/退出）
+│       ├── stores/auth.js      登录状态（Pinia + localStorage）
+│       ├── api.js              统一请求封装（自动带令牌、401 回登录页）
+│       └── composables/        usePdfExport（A4 分页导出 PDF）
 ├── scripts/                    数据脚本
 │   ├── seed_gaosan.py          生成示例数据
 │   └── migrate_mysql_to_sqlite.py  MySQL → SQLite 迁移（一次性）
 └── backup/                     数据快照（本机用，不提交）
 ```
 
-## 六、开发模式（改前端代码时用）
+## 七、开发模式（改前端代码时用）
 
 ```bat
 run_gui.bat --dev
@@ -129,7 +164,7 @@ npm install --registry=https://registry.npmmirror.com
 npm run build
 ```
 
-## 七、常见问题
+## 八、常见问题
 
 | 现象 | 处理 |
 |---|---|
@@ -141,11 +176,17 @@ npm run build
 | 打开页面提示「无法连接后端服务器」 | 后端窗口被关了；重新双击 `run_gui.bat` |
 | 端口 8000 被占用 | `netstat -ano \| findstr :8000` 找到占用进程并结束它 |
 | 页面没有数据 | 数据库文件丢了；执行 `scripts/seed_gaosan.py --yes` 重新生成 |
+| 忘记密码 / 登不进去 | 用 `admin` 在「账号管理」里重置（重置为 `123456`）；管理员自己也忘了就停掉服务，删掉 `backend/data/student_score_system.db` 里的 `sys_user` 表数据（或直接重跑 `init_db.py` 建新账号），注意别删业务表 |
+| 一直提示「登录状态已失效」 | 换了 `AUTH_SECRET`、或者令牌超过 12 小时；重新登录即可 |
+| 合并别人代码后登录报 401 | 对方后端没有更新；把 `backend/` 一起更新，然后重跑一次 `init_db.py`（会补建 `sys_user` / `sys_operation_log` 两张表） |
 | 提示缺 `frontend\dist\index.html` | 这份项目少了构建产物；装 Node 后 `cd frontend && npm install && npm run build`（npm 慢可加 `--registry=https://registry.npmmirror.com`） |
 
-## 八、技术栈
+## 九、技术栈
 
 - 后端：Python 3 / FastAPI / SQLAlchemy 2 / SQLite（或 MySQL + PyMySQL）
-- 前端：Vue 3（`<script setup>`）/ Vue Router / ECharts 6 / Vite 8
+- 登录：PBKDF2-HMAC-SHA256 存密码、HMAC-SHA256 自签令牌（不引 JWT 库，少一个装不上的依赖）
+- 前端：Vue 3（`<script setup>`）/ Vue Router / Pinia / ECharts 6 / Vite 8
+- 导出：html2canvas + jsPDF（按需动态加载，不占首屏体积）
 - 设计与实现要点：选科规则强校验（每生固定 6 科、同班同一组合、新组合需新建班级）、
-  满分不同（150 / 100）时统一按「得分率」比较、列表分页避免大数据量卡顿。
+  满分不同（150 / 100）时统一按「得分率」比较、列表分页避免大数据量卡顿、
+  全局中间件统一鉴权与审计（业务路由不用逐个加依赖）。

@@ -130,10 +130,12 @@ else:
 # ---------- 建缺失的表 ----------
 from database import Base  # noqa: E402
 from models.class_model import Class  # noqa: E402,F401
+from models.operation_log_model import OperationLog  # noqa: E402,F401
 from models.score_model import Score  # noqa: E402,F401
 from models.score_warning_model import ScoreWarning  # noqa: E402,F401
 from models.student_model import Student  # noqa: E402,F401
 from models.subject_model import Subject  # noqa: E402,F401
+from models.user_model import User  # noqa: E402,F401
 
 try:
     with engine.connect() as conn:
@@ -197,5 +199,54 @@ try:
         print("        scripts\\seed_gaosan.py --yes")
 except Exception:
     pass
+
+
+# ---------- 默认登录账号 ----------
+# 第一次跑（表是空的）才写入，之后不管你改过什么密码都不会被覆盖。
+from database import SessionLocal  # noqa: E402
+from security import hash_password  # noqa: E402
+
+DEFAULT_ACCOUNTS = [
+    ("admin", "admin123", "系统管理员", "admin"),
+    ("teacher", "teacher123", "王老师", "teacher"),
+]
+
+try:
+    session = SessionLocal()
+
+    try:
+        existing = session.query(User).count()
+
+        if existing == 0:
+            session.add_all(
+                [
+                    User(
+                        username=username,
+                        password_hash=hash_password(password),
+                        real_name=real_name,
+                        role=role,
+                        status="active",
+                        remark="初始化时创建的默认账号",
+                    )
+                    for username, password, real_name, role in DEFAULT_ACCOUNTS
+                ]
+            )
+            session.commit()
+
+            print()
+            print("  已创建默认登录账号（首次运行）：")
+            for username, password, real_name, role in DEFAULT_ACCOUNTS:
+                print(f"    {username} / {password}    （{real_name}，{role}）")
+            print("  登录后可以在「用户管理」里改密码或新增账号。")
+
+        else:
+            print(f"  登录账号：已有 {existing} 个，未改动。")
+
+    finally:
+        session.close()
+
+except Exception as error:
+    print(f"  账号初始化跳过：{error}")
+
 
 print("数据库就绪。")

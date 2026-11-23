@@ -7,6 +7,9 @@ from sqlalchemy import text
 
 import database
 from database import engine
+from middleware import register as register_auth_middleware
+from routes.admin_routes import router as admin_router
+from routes.auth_routes import router as auth_router
 from routes.class_routes import router as class_router
 from routes.student_routes import router as student_router
 from routes.subject_routes import router as subject_router
@@ -38,6 +41,12 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+# 认证 + 操作日志。
+# 必须在 CORS 之后注册：这样它是外层，OPTIONS 预检先被放过，
+# 真正的 /api 请求进来才做令牌校验。
+register_auth_middleware(app)
 
 
 @app.get("/api/health")
@@ -85,6 +94,8 @@ def test_database():
 
 
 # 注册班级、学生、科目路由
+app.include_router(auth_router)
+app.include_router(admin_router)
 app.include_router(class_router)
 app.include_router(student_router)
 app.include_router(subject_router)
