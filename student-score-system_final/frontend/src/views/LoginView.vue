@@ -1,20 +1,14 @@
 <template>
   <div class="login">
 
-    <!-- 左：品牌 + 墨色数据波纹 -->
-    <section class="login-brand">
+    <!-- 整页铺开的墨色数据波纹：只在电脑端渲染，手机端不上这块 -->
+    <InkField v-if="showArt" class="login-art" />
 
-      <div class="brand-canvas">
-        <InkField />
-      </div>
-
-      <header class="brand-head">
-        <div class="brand-mark">成绩册</div>
-        <p class="brand-sub">学生成绩多维分析系统</p>
-        <span class="brand-rule"></span>
-      </header>
-
-    </section>
+    <header class="brand">
+      <div class="brand-mark">成绩册</div>
+      <p class="brand-sub">学生成绩多维分析系统</p>
+      <span class="brand-rule"></span>
+    </header>
 
 
     <!-- 右：登录表单 -->
@@ -102,7 +96,7 @@
 
 <script setup>
 
-import { onMounted, reactive, ref } from 'vue'
+import { onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { api } from '../api.js'
@@ -112,6 +106,17 @@ import { useAuthStore } from '../stores/auth.js'
 const auth = useAuthStore()
 const router = useRouter()
 const route = useRoute()
+
+// 只在电脑端画整页的墨色波纹；手机端连这个组件都不挂载，
+// 既省流量也省电，窄屏上留白本身就够干净。
+const ART_QUERY = '(min-width: 901px)'
+const showArt = ref(false)
+
+let artQuery = null
+
+function syncArt() {
+  showArt.value = window.matchMedia(ART_QUERY).matches
+}
 
 const form = reactive({
   username: '',
@@ -205,7 +210,20 @@ async function submit() {
 
 
 onMounted(() => {
+
+  syncArt()
+
+  artQuery = window.matchMedia(ART_QUERY)
+  artQuery.addEventListener('change', syncArt)
+
   loadCaptcha()
+
+})
+
+onBeforeUnmount(() => {
+
+  artQuery?.removeEventListener('change', syncArt)
+
 })
 
 </script>
@@ -214,44 +232,42 @@ onMounted(() => {
 <style scoped>
 
 .login {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(360px, .95fr);
-  min-height: 100vh;
-  background: var(--paper);
-}
-
-
-/* ---------------- 左：品牌 + 图案 ---------------- */
-
-.login-brand {
   position: relative;
   overflow: hidden;
 
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
 
-  padding: 52px 56px;
+  min-height: 100vh;
+  padding: 0 clamp(40px, 7vw, 110px);
 
   background: var(--sheet);
-  border-right: 1px solid var(--rule);
 }
 
-/* 图案铺满整块，文字浮在它上面 */
-.brand-canvas {
+
+/* ---------------- 图案：铺满整页 ---------------- */
+
+.login-art {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 0;
 }
 
-.brand-head {
-  position: relative;
+
+/* ---------------- 左上角：品牌 ---------------- */
+
+.brand {
+  position: absolute;
+  top: clamp(34px, 7vh, 72px);
+  left: clamp(40px, 7vw, 110px);
   z-index: 2;
 
   animation: brand-in .7s cubic-bezier(.22, .61, .36, 1) both;
 }
 
 .brand-mark {
-  font-size: 23px;
+  font-size: 24px;
   font-weight: 600;
   letter-spacing: .3em;
   text-indent: .3em;
@@ -290,21 +306,28 @@ onMounted(() => {
 }
 
 
-/* ---------------- 右：表单 ---------------- */
+/* ---------------- 右侧：表单 ---------------- */
 
 .login-panel {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 40px 32px;
+  position: relative;
+  z-index: 2;
+
+  width: min(420px, 100%);
+
+  animation: card-in .6s cubic-bezier(.22, .61, .36, 1) .12s both;
 }
 
 .login-card {
-  width: 100%;
-  max-width: 360px;
+  padding: 34px 32px 26px;
 
-  /* 进场比左栏稍晚一点，像纸页被放上来 */
-  animation: card-in .6s cubic-bezier(.22, .61, .36, 1) .12s both;
+  /* 半透明的纸页：背后的波纹被虚化一点，
+     既压得住字，又不会把整页图案切成两半 */
+  background: rgba(253, 253, 252, .74);
+  border: 1px solid rgba(215, 218, 210, .95);
+  border-radius: var(--r-lg);
+
+  -webkit-backdrop-filter: blur(18px) saturate(1.1);
+  backdrop-filter: blur(18px) saturate(1.1);
 }
 
 @keyframes card-in {
@@ -453,24 +476,33 @@ onMounted(() => {
 
 @media (max-width: 900px) {
 
+  /* 手机端：不画图案，就是一张白纸 + 上品牌下表单 */
   .login {
-    grid-template-columns: 1fr;
+    display: block;
+    min-height: 100vh;
+    padding: 30px 22px 46px;
+    background: var(--sheet);
   }
 
-  /* 窄屏上图案退成一条顶端横幅，别把表单挤下去 */
-  .login-brand {
-    min-height: 190px;
-    padding: 30px 26px 26px;
-    border-right: 0;
-    border-bottom: 1px solid var(--rule);
+  .brand {
+    position: static;
   }
 
   .brand-mark {
-    font-size: 19px;
+    font-size: 20px;
   }
 
   .login-panel {
-    padding: 30px 26px 48px;
+    width: 100%;
+    max-width: 400px;
+    margin: 34px auto 0;
+  }
+
+  .login-card {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
   }
 
 }

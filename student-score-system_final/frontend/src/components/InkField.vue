@@ -177,6 +177,10 @@ function draw(time, intro) {
   const darkIndex = Math.round(count * 0.6)
   const passIndex = Math.round(count * 0.36)
 
+  // 波长不跟着屏幕宽度拉伸：固定按 900px 一个尺度算，
+  // 宽屏上就是多几个波峰，而不是把波形拉扁。
+  const WAVE_SPAN = 900
+
   for (let i = 0; i < count; i += 1) {
 
     const p = count === 1 ? 0.5 : i / (count - 1)
@@ -193,7 +197,7 @@ function draw(time, intro) {
 
     for (let x = 0; x <= width; x += 7) {
 
-      const u = x / width
+      const u = x / WAVE_SPAN
 
       const y = baseY + curveY(u, p, time, amp)
 
@@ -235,7 +239,7 @@ function draw(time, intro) {
     * (0.7 + 0.5 * Math.abs(Math.sin(Math.round(count * 0.36) * 1.73)))
     * intro
 
-  const dotX = dotU * width
+  const dotX = dotU * WAVE_SPAN
   const dotY = baseYOf(dotP) + curveY(dotU, dotP, time, dotAmp)
 
   ctx.beginPath()
