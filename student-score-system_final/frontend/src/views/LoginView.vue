@@ -284,13 +284,14 @@ onBeforeUnmount(() => {
 /* 一条会「画」出来的短横线（错题本里 v-ink 的同款节奏） */
 .brand-rule {
   display: block;
-  width: 0;
+  width: 64px;
   height: 1px;
   margin-top: 22px;
 
   background: var(--ink);
+  transform-origin: left;
 
-  animation: rule-in .9s cubic-bezier(.22, .61, .36, 1) .3s forwards;
+  animation: rule-in .9s cubic-bezier(.22, .61, .36, 1) .3s both;
 }
 
 @keyframes brand-in {
@@ -301,8 +302,8 @@ onBeforeUnmount(() => {
 }
 
 @keyframes rule-in {
-  to {
-    width: 64px;
+  from {
+    transform: scaleX(0);
   }
 }
 
@@ -327,8 +328,8 @@ onBeforeUnmount(() => {
   border: 1px solid rgba(215, 218, 210, .95);
   border-radius: var(--r-lg);
 
-  -webkit-backdrop-filter: blur(18px) saturate(1.1);
-  backdrop-filter: blur(18px) saturate(1.1);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
 @keyframes card-in {
@@ -474,6 +475,13 @@ onBeforeUnmount(() => {
   margin: 0 6px;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .brand,
+  .brand-rule,
+  .login-panel {
+    animation: none;
+  }
+}
 
 @media (max-width: 1023px) {
 
