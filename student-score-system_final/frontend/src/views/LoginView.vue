@@ -107,9 +107,10 @@ const auth = useAuthStore()
 const router = useRouter()
 const route = useRoute()
 
-// 只在电脑端画整页的墨色波纹；手机端连这个组件都不挂载，
-// 既省流量也省电，窄屏上留白本身就够干净。
-const ART_QUERY = '(min-width: 901px)'
+// 只有真正的电脑屏才画整页的墨色波纹。
+// 1023px 以下（手机、平板、窄窗口）连组件都不挂载：
+// 小屏就是干净的白纸 + 表单，也省掉一块一直在跑的 canvas。
+const ART_QUERY = '(min-width: 1024px)'
 const showArt = ref(false)
 
 let artQuery = null
@@ -474,14 +475,19 @@ onBeforeUnmount(() => {
 }
 
 
-@media (max-width: 900px) {
+@media (max-width: 1023px) {
 
-  /* 手机端：不画图案，就是一张白纸 + 上品牌下表单 */
+  /* 小屏：一张白纸，上品牌下表单，没有图案、没有卡片框 */
   .login {
     display: block;
     min-height: 100vh;
-    padding: 30px 22px 46px;
+    padding: 22px 20px 40px;
     background: var(--sheet);
+  }
+
+  /* 双保险：即使脚本没跟上，图案也不显示 */
+  .login-art {
+    display: none;
   }
 
   .brand {
@@ -489,13 +495,18 @@ onBeforeUnmount(() => {
   }
 
   .brand-mark {
-    font-size: 20px;
+    font-size: 19px;
+  }
+
+  .brand-rule {
+    margin-top: 16px;
   }
 
   .login-panel {
     width: 100%;
     max-width: 400px;
-    margin: 34px auto 0;
+    /* 和左上角的品牌同一条左边界，不做居中，读起来是一个整体 */
+    margin: 26px 0 0;
   }
 
   .login-card {
@@ -503,6 +514,16 @@ onBeforeUnmount(() => {
     border: 0;
     border-radius: 0;
     background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .login-head h1 {
+    font-size: 22px;
+  }
+
+  .login-head p {
+    margin-bottom: 22px;
   }
 
 }
