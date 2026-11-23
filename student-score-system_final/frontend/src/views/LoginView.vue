@@ -1,55 +1,18 @@
 <template>
   <div class="login">
 
-    <!-- 左：品牌 -->
+    <!-- 左：品牌 + 墨色数据波纹 -->
     <section class="login-brand">
 
-      <div class="brand-top">
+      <div class="brand-canvas">
+        <InkField />
+      </div>
+
+      <header class="brand-head">
         <div class="brand-mark">成绩册</div>
         <p class="brand-sub">学生成绩多维分析系统</p>
-      </div>
-
-      <div class="brand-body">
-        <p class="brand-lede">
-          一个班的平均分、一个人的短板、
-          一门科目的分布 —— 都在同一套账里。
-        </p>
-
-        <ul class="brand-points">
-          <li>
-            <span class="dot"></span>
-            <div>
-              <b>成绩录入</b>
-              <em>单条录入、批量粘贴、CSV 导入导出</em>
-            </div>
-          </li>
-          <li>
-            <span class="dot"></span>
-            <div>
-              <b>多维分析</b>
-              <em>班级 / 科目 / 分数段 / 排名 / 个人看板</em>
-            </div>
-          </li>
-          <li>
-            <span class="dot"></span>
-            <div>
-              <b>异常预警</b>
-              <em>低于阈值自动标红，支持一键查看原因</em>
-            </div>
-          </li>
-          <li>
-            <span class="dot"></span>
-            <div>
-              <b>操作留痕</b>
-              <em>谁改了哪条数据、什么时间、成没成功</em>
-            </div>
-          </li>
-        </ul>
-      </div>
-
-      <p class="brand-foot">
-        课程项目 · 软件工程
-      </p>
+        <span class="brand-rule"></span>
+      </header>
 
     </section>
 
@@ -143,6 +106,7 @@ import { onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { api } from '../api.js'
+import InkField from '../components/InkField.vue'
 import { useAuthStore } from '../stores/auth.js'
 
 const auth = useAuthStore()
@@ -257,85 +221,72 @@ onMounted(() => {
 }
 
 
-/* ---------------- 左：品牌 ---------------- */
+/* ---------------- 左：品牌 + 图案 ---------------- */
 
 .login-brand {
+  position: relative;
+  overflow: hidden;
+
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 40px;
 
-  padding: 56px 56px 44px;
+  padding: 52px 56px;
 
   background: var(--sheet);
   border-right: 1px solid var(--rule);
 }
 
+/* 图案铺满整块，文字浮在它上面 */
+.brand-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.brand-head {
+  position: relative;
+  z-index: 2;
+
+  animation: brand-in .7s cubic-bezier(.22, .61, .36, 1) both;
+}
+
 .brand-mark {
-  font-size: 22px;
+  font-size: 23px;
   font-weight: 600;
-  letter-spacing: .26em;
-  text-indent: .26em;
+  letter-spacing: .3em;
+  text-indent: .3em;
 }
 
 .brand-sub {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   color: var(--ink-45);
-  font-size: 12.5px;
-  letter-spacing: .04em;
-}
-
-.brand-lede {
-  max-width: 30ch;
-  margin: 0 0 30px;
-  font-size: 21px;
-  line-height: 1.65;
-  font-weight: 400;
-  color: var(--ink);
-}
-
-.brand-points {
-  display: grid;
-  gap: 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.brand-points li {
-  display: grid;
-  grid-template-columns: 14px 1fr;
-  gap: 10px;
-  align-items: start;
-}
-
-.brand-points .dot {
-  width: 5px;
-  height: 5px;
-  margin-top: 9px;
-  background: var(--ink-25);
-  border-radius: 1px;
-}
-
-.brand-points b {
-  display: block;
-  font-size: 13.5px;
-  font-weight: 600;
-}
-
-.brand-points em {
-  display: block;
-  margin-top: 2px;
-  color: var(--ink-45);
-  font-size: 12.5px;
-  font-style: normal;
-}
-
-.brand-foot {
-  margin: 0;
-  color: var(--ink-25);
   font-size: 12px;
-  letter-spacing: .06em;
+  letter-spacing: .14em;
+}
+
+/* 一条会「画」出来的短横线（错题本里 v-ink 的同款节奏） */
+.brand-rule {
+  display: block;
+  width: 0;
+  height: 1px;
+  margin-top: 22px;
+
+  background: var(--ink);
+
+  animation: rule-in .9s cubic-bezier(.22, .61, .36, 1) .3s forwards;
+}
+
+@keyframes brand-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes rule-in {
+  to {
+    width: 64px;
+  }
 }
 
 
@@ -351,6 +302,16 @@ onMounted(() => {
 .login-card {
   width: 100%;
   max-width: 360px;
+
+  /* 进场比左栏稍晚一点，像纸页被放上来 */
+  animation: card-in .6s cubic-bezier(.22, .61, .36, 1) .12s both;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
 }
 
 .login-head h1 {
@@ -496,18 +457,16 @@ onMounted(() => {
     grid-template-columns: 1fr;
   }
 
+  /* 窄屏上图案退成一条顶端横幅，别把表单挤下去 */
   .login-brand {
-    padding: 34px 26px 26px;
+    min-height: 190px;
+    padding: 30px 26px 26px;
     border-right: 0;
     border-bottom: 1px solid var(--rule);
   }
 
-  .brand-lede {
-    font-size: 17px;
-  }
-
-  .brand-body {
-    margin-top: 26px;
+  .brand-mark {
+    font-size: 19px;
   }
 
   .login-panel {
